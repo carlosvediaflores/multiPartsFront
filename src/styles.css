@@ -1,1 +1,131 @@
 /* You can add global styles to this file, and also import other style files */
+
+@import "tailwindcss";
+
+    @plugin "daisyui" {
+    themes: light --default, dark --prefersdark;
+    }
+
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: light --default, dark --prefersdark;
+}
+
+/* =========================================
+   TEMA CLARO
+========================================= */
+
+:root,
+:root[data-theme="light"] {
+
+  color-scheme: light;
+
+  --crm-bg: #f5f7fb;
+  --crm-sidebar: #ffffff;
+  --crm-sidebar-hover: #f1f5f9;
+
+  --crm-card: #ffffff;
+  --crm-border: #e5eaf1;
+
+  --crm-text: #475569;
+  --crm-text-muted: #94a3b8;
+  --crm-text-active: #172033;
+
+  --crm-primary: #004cc8;
+  --crm-primary-hover: #003da5;
+  --crm-primary-soft: #eaf1ff;
+
+  --crm-success: #10b981;
+  --crm-danger: #ef4444;
+
+}
+
+/* =========================================
+   TEMA OSCURO
+========================================= */
+
+:root[data-theme="dark"] {
+
+  color-scheme: dark;
+
+  --crm-bg: #101722;
+  --crm-sidebar: #151e2b;
+  --crm-sidebar-hover: #202c3c;
+
+  --crm-card: #182333;
+  --crm-border: #263447;
+
+  --crm-text: #a9b7c9;
+  --crm-text-muted: #74849a;
+  --crm-text-active: #f1f5f9;
+
+  --crm-primary: #3984ff;
+  --crm-primary-hover: #5595ff;
+  --crm-primary-soft: #1d3457;
+
+  --crm-success: #10b981;
+  --crm-danger: #ef4444;
+
+}
+
+/* =========================================
+   GLOBAL
+========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--crm-bg);
+  color: var(--crm-text);
+  font-family: Arial, Helvetica, sans-serif;
+  transition:
+    background-color .25s ease,
+    color .25s ease;
+}
+
+button,
+a,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--crm-primary);
+  color: white;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--crm-text-muted) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--crm-text-muted);
+  border-radius: 10px;
+}
