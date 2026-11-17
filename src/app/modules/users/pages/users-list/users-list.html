@@ -256,6 +256,8 @@
             <button type="button" class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm">
               Siguiente
             </button>
+
+            <app-pagination [pages]="usersResource.value()?.pages ?? 0" [currentPage]="currentPage()" />
           </div>
 
         </div>
@@ -287,16 +289,12 @@
           </p>
         </div>
 
-        <button
-          routerLink="/user-new"
-          type="button"
+        <button routerLink="/user-new" type="button"
           class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
 
-          <svg xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            class="size-5">
-            <path d="M5.25 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM2.25 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM18.75 7.5a.75.75 0 0 0-1.5 0v2.25H15a.75.75 0 0 0 0 1.5h2.25v2.25a.75.75 0 0 0 1.5 0v-2.25H21a.75.75 0 0 0 0-1.5h-2.25V7.5Z"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5">
+            <path
+              d="M5.25 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM2.25 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM18.75 7.5a.75.75 0 0 0-1.5 0v2.25H15a.75.75 0 0 0 0 1.5h2.25v2.25a.75.75 0 0 0 1.5 0v-2.25H21a.75.75 0 0 0 0-1.5h-2.25V7.5Z" />
           </svg>
 
           Nuevo usuario
@@ -315,7 +313,7 @@
           </span>
 
           <p class="mt-3 text-3xl font-bold text-(--crm-text-active)">
-            444
+            {{ usersResource.value()?.count }}
           </p>
 
           <p class="mt-1 text-xs text-(--crm-text-muted)">
@@ -329,7 +327,7 @@
           </span>
 
           <p class="mt-3 text-3xl font-bold text-green-500">
-         444
+            {{ usersResource.value()?.activeCount }}
           </p>
 
           <p class="mt-1 text-xs text-(--crm-text-muted)">
@@ -343,7 +341,7 @@
           </span>
 
           <p class="mt-3 text-3xl font-bold text-orange-500">
-            444
+            {{ usersResource.value()?.inactiveCount }}
           </p>
 
           <p class="mt-1 text-xs text-(--crm-text-muted)">
@@ -371,7 +369,8 @@
 
       <section class="overflow-hidden rounded-xl border border-(--crm-border) bg-(--crm-sidebar)">
 
-        <div class="flex flex-col gap-4 border-b border-(--crm-border) p-5 md:flex-row md:items-center md:justify-between">
+        <div
+          class="flex flex-col gap-4 border-b border-(--crm-border) p-5 md:flex-row md:items-center md:justify-between">
 
           <div>
             <h2 class="font-semibold text-(--crm-text-active)">
@@ -393,7 +392,7 @@
               class="w-full rounded-lg border border-(--crm-border) bg-(--crm-bg) px-3 py-2 text-sm outline-none focus:border-blue-500 sm:w-64"
             /> -->
 
-           <!--  <select
+            <!--  <select
               [value]="statusFilter()"
               (change)="statusFilter.set($any($event.target).value)"
               class="rounded-lg border border-(--crm-border) bg-(--crm-bg) px-3 py-2 text-sm outline-none focus:border-blue-500">
@@ -419,174 +418,154 @@
 
         @if (usersResource.isLoading()) {
 
-          <div class="flex justify-center p-12">
-            <span class="loading loading-spinner loading-lg text-primary"></span>
-          </div>
+        <div class="flex justify-center p-12">
+          <span class="loading loading-spinner loading-lg text-primary"></span>
+        </div>
 
         } @else {
 
-          <!-- TABLA -->
+        <!-- TABLA -->
 
-          <div class="overflow-x-auto">
+        <div class="overflow-x-auto">
 
-            <table class="w-full min-w-187.5 text-left text-sm">
+          <table class="w-full min-w-187.5 text-left text-sm">
 
-              <thead class="bg-(--crm-bg) text-(--crm-text-muted)">
-                <tr>
-                  <th class="px-5 py-4 font-medium">Usuario</th>
-                  <th class="px-5 py-4 font-medium">Correo</th>
-                  <th class="px-5 py-4 font-medium">CI</th>
-                  <th class="px-5 py-4 font-medium">Estado</th>
-                  <th class="px-5 py-4 text-right font-medium">Acciones</th>
-                </tr>
-              </thead>
+            <thead class="bg-(--crm-bg) text-(--crm-text-muted)">
+              <tr>
+                <th class="px-5 py-4 font-medium">Usuario</th>
+                <th class="px-5 py-4 font-medium">Correo</th>
+                <th class="px-5 py-4 font-medium">CI</th>
+                <th class="px-5 py-4 font-medium">Estado</th>
+                <th class="px-5 py-4 text-right font-medium">Acciones</th>
+              </tr>
+            </thead>
 
-              <tbody class="divide-y divide-(--crm-border)">
+            <tbody class="divide-y divide-(--crm-border)">
 
-                @for (user of usersResource.value()?.users; track user._id) {
+              @for (user of usersResource.value()?.users; track user._id) {
 
-                  <tr class="transition hover:bg-(--crm-bg)">
+              <tr class="transition hover:bg-(--crm-bg)">
 
-                    <td class="px-5 py-4">
-                      <div class="flex items-center gap-3">
+                <td class="px-5 py-4">
+                  <div class="flex items-center gap-3">
 
-                        <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-blue-500/10">
+                    <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-blue-500/10">
 
-                          <img
-                            [src]="user.foto || 'assets/images/avatar.png'"
-                            alt="Avatar de usuario"
-                            class="h-full w-full rounded-full object-cover"
-                          />
+                      <img [src]="user.foto || 'assets/images/avatar.png'" alt="Avatar de usuario"
+                        class="h-full w-full rounded-full object-cover" />
 
-                        </div>
+                    </div>
 
-                        <div>
-                          <p class="font-medium text-(--crm-text-active)">
-                            {{ user.nombre }} {{ user.apellidos }}
-                          </p>
+                    <div>
+                      <p class="font-medium text-(--crm-text-active)">
+                        {{ user.nombre }} {{ user.apellidos }}
+                      </p>
 
-                          <p class="mt-1 text-xs text-(--crm-text-muted)">
-                            {{ user.genero }}
-                          </p>
-                        </div>
+                      <p class="mt-1 text-xs text-(--crm-text-muted)">
+                        {{ user.genero }}
+                      </p>
+                    </div>
 
-                      </div>
-                    </td>
+                  </div>
+                </td>
 
-                    <td class="px-5 py-4">
-                      {{ user.email }}
-                    </td>
+                <td class="px-5 py-4">
+                  {{ user.email }}
+                </td>
 
-                    <td class="px-5 py-4">
-                      <span class="rounded-md bg-purple-500/10 px-2.5 py-1 text-xs font-medium text-purple-500">
-                        {{ user.ci }}
-                      </span>
-                    </td>
+                <td class="px-5 py-4">
+                  <span class="rounded-md bg-purple-500/10 px-2.5 py-1 text-xs font-medium text-purple-500">
+                    {{ user.ci }}
+                  </span>
+                </td>
 
-                    <td class="px-5 py-4">
+                <td class="px-5 py-4">
 
-                      @if (user.isActive) {
-                        <span class="inline-flex items-center gap-2 text-green-500">
-                          <span class="h-2 w-2 rounded-full bg-green-500"></span>
-                          Activo
-                        </span>
-                      } @else {
-                        <span class="inline-flex items-center gap-2 text-orange-500">
-                          <span class="h-2 w-2 rounded-full bg-orange-500"></span>
-                          Inactivo
-                        </span>
-                      }
+                  @if (user.isActive) {
+                  <span class="inline-flex items-center gap-2 text-green-500">
+                    <span class="h-2 w-2 rounded-full bg-green-500"></span>
+                    Activo
+                  </span>
+                  } @else {
+                  <span class="inline-flex items-center gap-2 text-orange-500">
+                    <span class="h-2 w-2 rounded-full bg-orange-500"></span>
+                    Inactivo
+                  </span>
+                  }
 
-                    </td>
+                </td>
 
-                    <td class="px-5 py-4">
+                <td class="px-5 py-4">
 
-                      <div class="flex justify-end gap-2">
+                  <div class="flex justify-end gap-2">
 
-                        <button
-                          type="button"
-                          [routerLink]="['/user-edit', user._id]"
-                          aria-label="Editar usuario"
-                          class="rounded-lg border border-(--crm-border) p-2 transition hover:bg-blue-500/10 hover:text-blue-500">
+                    <button type="button" [routerLink]="['/user-edit', user._id]" aria-label="Editar usuario"
+                      class="rounded-lg border border-(--crm-border) p-2 transition hover:bg-blue-500/10 hover:text-blue-500">
 
-                          <svg xmlns="http://www.w3.org/2000/svg"
-                            width="17"
-                            height="17"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7">
-                            <path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/>
-                          </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7">
+                        <path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
+                      </svg>
 
-                        </button>
+                    </button>
 
-                      </div>
+                  </div>
 
-                    </td>
+                </td>
 
-                  </tr>
+              </tr>
 
-                } @empty {
+              } @empty {
 
-                  <tr>
-                    <td colspan="5" class="px-5 py-12 text-center text-(--crm-text-muted)">
-                      No se encontraron usuarios.
-                    </td>
-                  </tr>
+              <tr>
+                <td colspan="5" class="px-5 py-12 text-center text-(--crm-text-muted)">
+                  No se encontraron usuarios.
+                </td>
+              </tr>
 
-                }
+              }
 
-              </tbody>
+            </tbody>
 
-            </table>
+          </table>
 
+        </div>
+
+        <!-- PAGINACIÓN -->
+
+        <div
+          class="flex flex-col gap-3 border-t border-(--crm-border) p-4 sm:flex-row sm:items-center sm:justify-between">
+
+          <p class="text-sm text-(--crm-text-muted)">
+            Página {{ currentPage() }}
+            · {{ usersResource.value()?.count ?? 0 }} usuarios
+          </p>
+
+          <div class="flex flex-wrap items-center gap-2">
+
+            <button type="button" [disabled]="currentPage() <= 1"
+              class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm disabled:opacity-40">
+              Anterior
+            </button>
+
+            <button type="button" [class.bg-blue-600]="currentPage() === 1" [class.text-white]="currentPage() === 1"
+              class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm">
+              1
+            </button>
+
+            <button type="button" [class.bg-blue-600]="currentPage() === 2" [class.text-white]="currentPage() === 2"
+              class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm">
+              2
+            </button>
+
+            <button type="button" [disabled]="currentPage() >= (usersResource.value()?.count ?? 0) / usersPerPage()"
+              class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm disabled:opacity-40">
+              Siguiente
+            </button>
+            <app-pagination [pages]="usersResource.value()?.pages ?? 0" [currentPage]="currentPage()" />
           </div>
 
-          <!-- PAGINACIÓN -->
-
-          <div class="flex flex-col gap-3 border-t border-(--crm-border) p-4 sm:flex-row sm:items-center sm:justify-between">
-
-            <p class="text-sm text-(--crm-text-muted)">
-              Página {{ currentPage() }}
-              · {{ usersResource.value()?.count ?? 0 }} usuarios
-            </p>
-
-            <div class="flex flex-wrap items-center gap-2">
-
-              <button
-                type="button"
-                [disabled]="currentPage() <= 1"
-                class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm disabled:opacity-40">
-                Anterior
-              </button>
-
-              <button
-                type="button"
-                [class.bg-blue-600]="currentPage() === 1"
-                [class.text-white]="currentPage() === 1"
-                class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm">
-                1
-              </button>
-
-              <button
-                type="button"
-                [class.bg-blue-600]="currentPage() === 2"
-                [class.text-white]="currentPage() === 2"
-                class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm">
-                2
-              </button>
-
-              <button
-                type="button"
-                [disabled]="currentPage() >= (usersResource.value()?.count ?? 0) / usersPerPage()"
-                class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm disabled:opacity-40">
-                Siguiente
-              </button>
-
-            </div>
-
-          </div>
+        </div>
 
         }
 

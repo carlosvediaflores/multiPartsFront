@@ -4,10 +4,11 @@ import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { map, combineLatest, switchMap, tap } from 'rxjs';
 import { UsersResponse } from '../../interfaces/user.interface';
 import { UserService } from '../../services/user.service';
+import { Pagination } from '../../../../shared/components/pagination/pagination';
 
 @Component({
   selector: 'app-users-list',
-  imports: [RouterLink,],
+  imports: [RouterLink,Pagination],
   templateUrl: './users-list.html',
   styleUrl: './users-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
