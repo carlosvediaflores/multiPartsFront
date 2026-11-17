@@ -1,10 +1,10 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { ThemeService } from '../../core/services/theme.service';
-import { RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-home-layout',
-  imports: [RouterOutlet, RouterLinkActive],
+  imports: [RouterOutlet, RouterLinkActive, RouterLink,],
   templateUrl: './home-layout.html',
   styleUrl: './home-layout.css',
 })
