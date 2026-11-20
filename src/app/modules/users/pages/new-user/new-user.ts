@@ -1,4 +1,4 @@
-
+/* 
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom, map } from 'rxjs';
@@ -328,6 +328,436 @@ export class NewUser {
 
   goBack(): void {
     this.router.navigate(['/users/list']);
+  }
+
+}
+ */
+
+
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+
+
+import { Role } from '../../interfaces/roles.interface';
+
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+import {
+  rxResource,
+  toObservable,
+  toSignal,
+} from '@angular/core/rxjs-interop';
+
+import {
+  distinctUntilChanged,
+  firstValueFrom,
+  map,
+  of,
+  switchMap,
+} from 'rxjs';
+
+import { UserService } from '../../services/user.service';
+
+
+
+
+import { RolesService } from '../../services/roles.service';
+import { FormErrorLabel } from '../../../../components/form-error-label/form-error-label';
+import { FormUtils } from '../../../../utils/form-utils';
+import { User } from '../../../../auth/interfaces/user.interface';
+import { JsonPipe } from '@angular/common';
+
+@Component({
+  selector: 'app-new-user',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    FormErrorLabel,
+    RouterLink,
+    JsonPipe,
+  ],
+  templateUrl: './new-user.html',
+  styleUrl: './new-user.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class NewUser {
+
+  // =========================================
+  // INYECCIONES
+  // =========================================
+
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
+
+  private userService = inject(UserService);
+  private rolesService = inject(RolesService);
+
+  // =========================================
+  // ESTADOS
+  // =========================================
+
+  wasSaved = signal(false);
+  isPosting = signal(false);
+  showPassword = false;
+
+  errorMessage = signal('');
+
+  // =========================================
+  // ID DE USUARIO DESDE LA RUTA
+  // =========================================
+
+  userId = toSignal(
+    this.activatedRoute.paramMap.pipe(
+      map(params => params.get('id') ?? 'new'),
+      distinctUntilChanged(),
+    ),
+    {
+      initialValue: 'new',
+    },
+  );
+
+  userId$ = toObservable(this.userId);
+
+  // =========================================
+  // FORMULARIO
+  // =========================================
+
+  userForm = this.fb.nonNullable.group({
+
+    nombre: ['', Validators.required],
+
+    apellidos: ['', Validators.required],
+
+    ci: ['', Validators.required],
+
+    fechaNac: ['', Validators.required],
+
+    direccion: ['', Validators.required],
+
+    telefono: ['', Validators.required],
+
+    password: [''],
+
+    genero: ['MASCULINO', Validators.required],
+
+    email: ['', [
+      Validators.required,
+      Validators.email,
+    ]],
+
+    isActive: [true],
+
+    roles: [[] as User['roles']],
+
+  });
+
+  // =========================================
+  // RECURSO DEL USUARIO
+  // =========================================
+
+  userResource = rxResource({
+    stream: () =>
+      this.userId$.pipe(
+
+        distinctUntilChanged(),
+
+        switchMap(id => {
+
+          // Usuario nuevo: no consultar al backend.
+          if (id === 'new') {
+            return of({
+              _id: 'new',
+              nombre: '',
+              apellidos: '',
+              roles: [],
+            } as unknown as User);
+          }
+
+          // Usuario existente: consultar por ID.
+          return this.userService.getUserById(id);
+
+        }),
+
+      ),
+  });
+
+  // =========================================
+  // RECURSO DE ROLES
+  // =========================================
+
+  rolesResource = rxResource({
+    stream: () => this.rolesService.getRoles(),
+  });
+
+  // =========================================
+  // CONSTRUCTOR
+  // =========================================
+
+  constructor() {
+
+    effect(() => {
+
+      const id = this.userId();
+      const user = this.userResource.value();
+
+      // Validaciones de contraseña según operación.
+      this.setPasswordValidators(id === 'new');
+
+      if (!user) return;
+
+      // Evitar cargar datos anteriores mientras cambia el ID.
+      if (id !== 'new' && user._id !== id) return;
+
+      this.setFormValue(user);
+
+    });
+
+  }
+
+  // =========================================
+  // MODO NUEVO / EDICIÓN
+  // =========================================
+
+  isNewUser(): boolean {
+    return this.userId() === 'new';
+  }
+
+  // =========================================
+  // VALIDACIÓN DE CONTRASEÑA
+  // =========================================
+
+  private setPasswordValidators(isNew: boolean): void {
+
+    const password = this.userForm.controls.password;
+
+    if (isNew) {
+
+      password.setValidators([
+        Validators.required,
+        Validators.minLength(6),
+      ]);
+
+    } else {
+
+      password.setValidators([
+        Validators.minLength(6),
+      ]);
+
+    }
+
+    password.updateValueAndValidity({
+      emitEvent: false,
+    });
+
+  }
+
+  // =========================================
+  // CARGAR DATOS EN EL FORMULARIO
+  // =========================================
+
+  private setFormValue(user: Partial<User>): void {
+
+    this.userForm.reset({
+
+      nombre: user.nombre ?? '',
+
+      apellidos: user.apellidos ?? '',
+
+      ci: user.ci ?? '',
+
+      fechaNac: this.formatDate(user.fechaNac),
+
+      direccion: user.direccion ?? '',
+
+      telefono: user.telefono ?? '',
+
+      password: '',
+
+      genero: user.genero ?? 'MASCULINO',
+
+      email: user.email ?? '',
+
+      isActive: user.isActive ?? true,
+
+      roles: user.roles ?? [],
+
+    });
+
+  }
+
+  // Convierte la fecha a YYYY-MM-DD usando la fecha local.
+  private formatDate(value: unknown): string {
+
+    if (!value) return '';
+
+    const date = new Date(value as string);
+
+    if (Number.isNaN(date.getTime())) return '';
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+
+  }
+
+  // =========================================
+  // ERRORES DE FORMULARIO
+  // =========================================
+
+  getFieldError(fieldName: string): string | null {
+
+    const control = this.userForm.get(fieldName);
+
+    if (!control || !control.touched) return null;
+
+    const errors = control.errors ?? {};
+
+    return Object.keys(errors).length
+      ? FormUtils.getTextError(errors)
+      : null;
+
+  }
+
+  // =========================================
+  // CONTRASEÑA
+  // =========================================
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
+  // =========================================
+  // ROLES
+  // =========================================
+
+  private getRoleId(role: any): string {
+
+    if (typeof role === 'string') {
+      return role;
+    }
+
+    return role?._id ?? '';
+
+  }
+
+  hasRole(roleId: string): boolean {
+
+    const roles = this.userForm.controls.roles.value as any[];
+
+    return roles.some(role => this.getRoleId(role) === roleId);
+
+  }
+
+  toggleRoles(role: Role): void {
+
+    const control = this.userForm.controls.roles;
+
+    const currentRoles = control.value as any[];
+
+    const exists = currentRoles.some(
+      current => this.getRoleId(current) === role._id,
+    );
+
+    const updatedRoles = exists
+
+      ? currentRoles.filter(
+        current => this.getRoleId(current) !== role._id,
+      )
+
+      : [
+        ...currentRoles,
+        role,
+      ];
+
+    control.setValue(updatedRoles as User['roles']);
+
+    control.markAsDirty();
+
+  }
+
+  // =========================================
+  // GUARDAR USUARIO
+  // =========================================
+
+  async onSubmit(): Promise<void> {
+
+    this.errorMessage.set('');
+
+    this.userForm.markAllAsTouched();
+
+    if (this.userForm.invalid || this.isPosting()) {
+      return;
+    }
+
+    this.isPosting.set(true);
+
+    try {
+
+      const formValue = this.userForm.getRawValue();
+
+      const userLike: Partial<User> = {
+        ...formValue,
+
+        // Convertir string a Date
+        fechaNac: new Date(`${formValue.fechaNac}T00:00:00`),
+      };
+
+      // Si no se introdujo contraseña, no enviarla.
+      if (!userLike.password?.trim()) {
+        delete userLike.password;
+      }
+
+      if (this.isNewUser()) {
+
+        // CREAR USUARIO
+        await firstValueFrom(
+          this.userService.createUser(userLike),
+        );
+
+      } else {
+
+        // ACTUALIZAR USUARIO
+        const id = this.userId();
+
+        await firstValueFrom(
+          this.userService.updateUser(id, userLike),
+        );
+
+      }
+
+      this.wasSaved.set(true);
+
+      await this.router.navigate(['/users']);
+
+    } catch (error: any) {
+
+      console.error('Error al guardar usuario:', error);
+
+      this.errorMessage.set(
+        error?.error?.message ??
+        'No se pudo guardar la información del usuario.',
+      );
+
+    } finally {
+
+      this.isPosting.set(false);
+
+    }
+
   }
 
 }

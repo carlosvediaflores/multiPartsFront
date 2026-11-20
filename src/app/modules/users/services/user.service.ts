@@ -38,26 +38,24 @@ export class UserService {
     private usersCache = new Map<string, UsersResponse>();
   private userCache = new Map<string, User>();
 
-   getUsers(options: Options): Observable<UsersResponse> {
-    const { limit = 9, offset = 0 } = options;
+ 
+getUsers(options: Record<string, any>) {
 
-    const key = `${limit}-${offset}`; // 9-0-''
-    if (this.usersCache.has(key)) {
-      return of(this.usersCache.get(key)!);
-    }
+  const params = Object.fromEntries(
+    Object.entries(options).filter(
+      ([, value]) =>
+        value !== undefined &&
+        value !== null &&
+        value !== '',
+    ),
+  );
 
-    return this.http
-      .get<UsersResponse>(`${apiUrl}/users`, {
-        params: {
-          limit,
-          offset,
-        },
-      })
-      .pipe(
-        tap((resp) => console.log('respUsers', resp)),
-        tap((resp) => this.usersCache.set(key, resp))
-      );
-  }
+  return this.http.get<UsersResponse>(
+    `${apiUrl}/users`,
+    { params },
+  );
+}
+
 
    getUserById(id: string): Observable<User> {
     if (id === 'new') {

@@ -1,10 +1,14 @@
+
 <div class="min-h-screen w-full bg-(--crm-bg) text-(--crm-text) transition-colors duration-300">
 
-  <main class="min-h-screen p-4 pt-6 md:p-6 lg:p-8">
+  <main class="min-h-screen p-2 pt-2 md:p-6 lg:p-8">
 
     <div class="mx-auto max-w-7xl space-y-6">
 
+      <!-- ====================================== -->
       <!-- ENCABEZADO -->
+      <!-- ====================================== -->
+
       <section class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
         <div>
@@ -17,342 +21,164 @@
           </p>
         </div>
 
-        <button routerLink="/user-new" type="button" class="inline-flex items-center justify-center gap-2 rounded-lg
-                 bg-blue-600 px-4 py-2.5 text-sm font-medium text-white
-                 transition hover:bg-blue-700">
+        <button
+          routerLink="/users/new"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
 
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+          <svg xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="size-5">
             <path
               d="M5.25 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM2.25 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM18.75 7.5a.75.75 0 0 0-1.5 0v2.25H15a.75.75 0 0 0 0 1.5h2.25v2.25a.75.75 0 0 0 1.5 0v-2.25H21a.75.75 0 0 0 0-1.5h-2.25V7.5Z" />
           </svg>
 
-
           Nuevo usuario
+
         </button>
 
       </section>
 
-      <!-- TARJETAS RESUMEN -->
+      <!-- ====================================== -->
+      <!-- TARJETAS ESTADÍSTICAS -->
+      <!-- ====================================== -->
+
       <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-        <div class="rounded-xl border border-(--crm-border)
-                    bg-(--crm-sidebar) p-5">
+        <!-- TOTAL -->
+
+        <div class="rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-5">
 
           <div class="flex items-center justify-between">
+
             <span class="text-sm text-(--crm-text-muted)">
               Total usuarios
             </span>
 
-            <span class="rounded-lg bg-blue-500/10 p-2 text-blue-500">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.7">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="10" cy="7" r="4" />
-                <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
+
+              <svg xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.7"
+                stroke="currentColor"
+                class="h-6 w-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M15 19.128a9.38 9.38 0 0 0 2.625.372A9.38 9.38 0 0 0 21 18.872M15 19.128v-.003c0-1.113-.45-2.12-1.179-2.851M15 19.128v.003a9.38 9.38 0 0 1-6 0v-.003m4.821-2.851a6 6 0 0 0-7.642 0M13.821 16.274A3 3 0 1 0 8.18 16.274M21 18.872v-.003a6 6 0 0 0-3.375-5.4M3 18.872v-.003a6 6 0 0 1 3.375-5.4M16.5 7.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
               </svg>
-            </span>
-          </div>
 
-          <p class="mt-3 text-3xl font-bold text-(--crm-text-active)">{{ usersResource.value()?.count }}</p>
-          <p class="mt-1 text-xs text-(--crm-text-muted)">
-            Usuarios registrados
-          </p>
-        </div>
-
-        <div class="rounded-xl border border-(--crm-border)
-                    bg-(--crm-sidebar) p-5">
-
-          <div class="flex items-center justify-between">
-            <span class="text-sm text-(--crm-text-muted)">
-              Activos
-            </span>
-            <span class="rounded-lg bg-green-500/10 p-2 text-green-500">
-              <span class="text-lg">✓</span>
-            </span>
-          </div>
-
-          <p class="mt-3 text-3xl font-bold text-(--crm-text-active)">115</p>
-          <p class="mt-1 text-xs text-(--crm-text-muted)">
-            Con acceso habilitado
-          </p>
-        </div>
-
-        <div class="rounded-xl border border-(--crm-border)
-                    bg-(--crm-sidebar) p-5">
-
-          <div class="flex items-center justify-between">
-            <span class="text-sm text-(--crm-text-muted)">
-              Inactivos
-            </span>
-            <span class="rounded-lg bg-orange-500/10 p-2 text-orange-500">
-              <span class="text-lg">!</span>
-            </span>
-          </div>
-
-          <p class="mt-3 text-3xl font-bold text-(--crm-text-active)">13</p>
-          <p class="mt-1 text-xs text-(--crm-text-muted)">
-            Acceso deshabilitado
-          </p>
-        </div>
-
-        <div class="rounded-xl border border-(--crm-border)
-                    bg-(--crm-sidebar) p-5">
-
-          <div class="flex items-center justify-between">
-            <span class="text-sm text-(--crm-text-muted)">
-              Roles
-            </span>
-            <span class="rounded-lg bg-purple-500/10 p-2 text-purple-500">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.7">
-                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
-              </svg>
-            </span>
-          </div>
-
-          <p class="mt-3 text-3xl font-bold text-(--crm-text-active)">4</p>
-          <p class="mt-1 text-xs text-(--crm-text-muted)">
-            Roles configurados
-          </p>
-        </div>
-
-      </section>
-
-      <!-- TABLA DE USUARIOS -->
-      <section class="overflow-hidden rounded-xl border border-(--crm-border)
-                      bg-(--crm-sidebar)">
-
-        <div class="flex flex-col gap-4 border-b border-(--crm-border)
-                    p-5 md:flex-row md:items-center md:justify-between">
-
-          <div>
-            <h2 class="font-semibold text-(--crm-text-active)">
-              Listado de usuarios
-            </h2>
-            <p class="mt-1 text-sm text-(--crm-text-muted)">
-              Consulta y administra las cuentas registradas.
-            </p>
-          </div>
-
-          <div class="flex flex-col gap-3 sm:flex-row">
-
-            <input type="search" placeholder="Buscar usuario..." class="w-full rounded-lg border border-(--crm-border)
-                     bg-(--crm-bg) px-3 py-2 text-sm outline-none
-                     focus:border-blue-500 sm:w-64" />
-
-            <select class="rounded-lg border border-(--crm-border)
-                     bg-(--crm-bg) px-3 py-2 text-sm outline-none
-                     focus:border-blue-500">
-
-              <option value="">Todos los estados</option>
-              <option value="true">Activos</option>
-              <option value="false">Inactivos</option>
-
-            </select>
+            </div>
 
           </div>
-        </div>
-
-        <div class="overflow-x-auto">
-
-          <table class="w-full min-w-187.5 text-left text-sm">
-
-            <thead class="bg-(--crm-bg) text-(--crm-text-muted)">
-              <tr>
-                <th class="px-5 py-4 font-medium">Usuario</th>
-                <th class="px-5 py-4 font-medium">Correo</th>
-                <th class="px-5 py-4 font-medium">Rol</th>
-                <th class="px-5 py-4 font-medium">CI</th>
-                <th class="px-5 py-4 text-right font-medium">Acciones</th>
-              </tr>
-            </thead>
-
-            <tbody class="divide-y divide-(--crm-border)">
-              @for (user of usersResource.value()?.users; track user._id) {
-              <tr class="transition hover:bg-(--crm-bg)">
-                <td class="px-5 py-4">
-                  <div class="flex items-center gap-3">
-                    <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full
-             bg-blue-500/10">
-
-                      <img src="assets/images/avatar.png" alt="Avatar de usuario"
-                        class="h-full w-full rounded-full object-cover" />
-                    </div>
-                    <div>
-                      <p class="font-medium text-(--crm-text-active)">
-                        {{user.nombre}} {{user.apellidos}}
-                      </p>
-                      <p class="mt-1 text-xs text-(--crm-text-muted)">
-                        {{user.genero}}
-                      </p>
-                    </div>
-                  </div>
-                </td>
-
-                <td class="px-5 py-4">{{user.email}}</td>
-
-                <td class="px-5 py-4">
-                  <span class="rounded-md bg-purple-500/10 px-2.5 py-1
-                               text-xs font-medium text-purple-500">
-                    {{user.ci}}
-                  </span>
-                </td>
-
-                <td class="px-5 py-4">
-                  <span class="inline-flex items-center gap-2 text-green-500">
-                    <span class="h-2 w-2 rounded-full bg-green-500"></span>
-                    {{user.isActive ? 'Activo' : 'Inactivo'}}
-                  </span>
-                </td>
-
-                <td class="px-5 py-4">
-                  <div class="flex justify-end gap-2">
-                    <button type="button" aria-label="Editar usuario" class="rounded-lg border border-(--crm-border) p-2
-                             transition hover:bg-blue-500/10 hover:text-blue-500">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.7">
-                        <path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
-                      </svg>
-                    </button>
-
-                    <button type="button" aria-label="Eliminar usuario" class="rounded-lg border border-(--crm-border) p-2
-                             transition hover:bg-red-500/10 hover:text-red-500">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.7">
-                        <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6" />
-                      </svg>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              }
-            </tbody>
-
-          </table>
-        </div>
-
-        <!-- PAGINACIÓN VISUAL -->
-        <div class="flex flex-col gap-3 border-t border-(--crm-border)
-                    p-4 sm:flex-row sm:items-center sm:justify-between">
-
-          <p class="text-sm text-(--crm-text-muted)">
-            Mostrando 1–2 de 128 usuarios
-          </p>
-
-          <div class="flex items-center gap-2">
-            <button type="button" class="rounded-lg border border-(--crm-border) px-3 py-2
-                     text-sm disabled:opacity-50" disabled>
-              Anterior
-            </button>
-
-            <button type="button" class="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white">
-              1
-            </button>
-
-            <button type="button" class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm">
-              2
-            </button>
-
-            <button type="button" class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm">
-              Siguiente
-            </button>
-
-            <app-pagination [pages]="usersResource.value()?.pages ?? 0" [currentPage]="currentPage()" />
-          </div>
-
-        </div>
-
-      </section>
-
-    </div>
-  </main>
-</div>
-
-
-<div class="min-h-screen w-full bg-(--crm-bg) text-(--crm-text) transition-colors duration-300">
-
-  <main class="min-h-screen p-4 pt-6 md:p-6 lg:p-8">
-
-    <div class="mx-auto max-w-7xl space-y-6">
-
-      <!-- ENCABEZADO -->
-
-      <section class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
-        <div>
-          <h1 class="text-2xl font-bold text-(--crm-text-active)">
-            Gestión de Usuarios
-          </h1>
-
-          <p class="mt-1 text-sm text-(--crm-text-muted)">
-            Administra usuarios, roles y accesos al sistema.
-          </p>
-        </div>
-
-        <button routerLink="/user-new" type="button"
-          class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
-
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5">
-            <path
-              d="M5.25 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM2.25 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM18.75 7.5a.75.75 0 0 0-1.5 0v2.25H15a.75.75 0 0 0 0 1.5h2.25v2.25a.75.75 0 0 0 1.5 0v-2.25H21a.75.75 0 0 0 0-1.5h-2.25V7.5Z" />
-          </svg>
-
-          Nuevo usuario
-
-        </button>
-
-      </section>
-
-      <!-- TARJETAS -->
-
-      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-        <div class="rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-5">
-          <span class="text-sm text-(--crm-text-muted)">
-            Total usuarios
-          </span>
 
           <p class="mt-3 text-3xl font-bold text-(--crm-text-active)">
-            {{ usersResource.value()?.count }}
+            {{ usersResource.value()?.count ?? 0 }}
           </p>
 
           <p class="mt-1 text-xs text-(--crm-text-muted)">
             Usuarios registrados
           </p>
+
         </div>
 
+        <!-- ACTIVOS -->
+
         <div class="rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-5">
-          <span class="text-sm text-(--crm-text-muted)">
-            Activos en esta página
-          </span>
+
+          <div class="flex items-center justify-between">
+
+            <span class="text-sm text-(--crm-text-muted)">
+              Usuarios activos
+            </span>
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/10 text-green-400">
+
+              <svg xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.7"
+                stroke="currentColor"
+                class="h-6 w-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+
+            </div>
+
+          </div>
 
           <p class="mt-3 text-3xl font-bold text-green-500">
-            {{ usersResource.value()?.activeCount }}
+            {{ usersResource.value()?.activeCount ?? 0 }}
           </p>
 
           <p class="mt-1 text-xs text-(--crm-text-muted)">
             Con acceso habilitado
           </p>
+
         </div>
 
+        <!-- INACTIVOS -->
+
         <div class="rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-5">
-          <span class="text-sm text-(--crm-text-muted)">
-            Inactivos en esta página
-          </span>
+
+          <div class="flex items-center justify-between">
+
+            <span class="text-sm text-(--crm-text-muted)">
+              Usuarios inactivos
+            </span>
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400">
+
+              <svg xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.7"
+                stroke="currentColor"
+                class="h-6 w-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M18.364 18.364A9 9 0 0 1 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636M12 9v3m0 3h.008" />
+              </svg>
+
+            </div>
+
+          </div>
 
           <p class="mt-3 text-3xl font-bold text-orange-500">
-            {{ usersResource.value()?.inactiveCount }}
+            {{ usersResource.value()?.inactiveCount ?? 0 }}
           </p>
 
           <p class="mt-1 text-xs text-(--crm-text-muted)">
             Acceso deshabilitado
           </p>
+
         </div>
 
+        <!-- POR PÁGINA -->
+
         <div class="rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-5">
-          <span class="text-sm text-(--crm-text-muted)">
-            Registros por página
-          </span>
+
+          <div class="flex items-center justify-between">
+
+            <span class="text-sm text-(--crm-text-muted)">
+              Registros por página
+            </span>
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400">
+
+              <svg xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.7"
+                stroke="currentColor"
+                class="h-6 w-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8.25 6.75h12m-12 5.25h12m-12 5.25h12M3.75 6.75h.008v.008H3.75V6.75Zm0 5.25h.008v.008H3.75V12Zm0 5.25h.008v.008H3.75v-.008Z" />
+              </svg>
+
+            </div>
+
+          </div>
 
           <p class="mt-3 text-3xl font-bold text-(--crm-text-active)">
             {{ usersPerPage() }}
@@ -361,211 +187,550 @@
           <p class="mt-1 text-xs text-(--crm-text-muted)">
             Usuarios por consulta
           </p>
+
         </div>
 
       </section>
 
+      <!-- ====================================== -->
       <!-- LISTADO -->
+      <!-- ====================================== -->
 
       <section class="overflow-hidden rounded-xl border border-(--crm-border) bg-(--crm-sidebar)">
 
-        <div
-          class="flex flex-col gap-4 border-b border-(--crm-border) p-5 md:flex-row md:items-center md:justify-between">
+        <!-- BÚSQUEDA -->
 
-          <div>
-            <h2 class="font-semibold text-(--crm-text-active)">
-              Listado de usuarios
-            </h2>
+        <div class="border-b border-(--crm-border) p-5">
 
-            <p class="mt-1 text-sm text-(--crm-text-muted)">
-              Consulta y administra las cuentas registradas.
-            </p>
-          </div>
+          <form
+            [formGroup]="searchForm"
+            (ngSubmit)="buscarUsuarios()">
 
-          <div class="flex flex-col gap-3 sm:flex-row">
+            <!-- ENCABEZADO Y BÚSQUEDA BÁSICA -->
 
-            <!-- <input
-              type="search"
-              placeholder="Buscar usuario..."
-              [value]="searchTerm()"
-              (input)="searchTerm.set($any($event.target).value)"
-              class="w-full rounded-lg border border-(--crm-border) bg-(--crm-bg) px-3 py-2 text-sm outline-none focus:border-blue-500 sm:w-64"
-            /> -->
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 
-            <!--  <select
-              [value]="statusFilter()"
-              (change)="statusFilter.set($any($event.target).value)"
-              class="rounded-lg border border-(--crm-border) bg-(--crm-bg) px-3 py-2 text-sm outline-none focus:border-blue-500">
+              <div>
 
-              <option value="">Todos los estados</option>
-              <option value="true">Activos</option>
-              <option value="false">Inactivos</option>
+                <h2 class="font-semibold text-(--crm-text-active)">
+                  Listado de usuarios
+                </h2>
 
-            </select> -->
+                <p class="mt-1 text-sm text-(--crm-text-muted)">
+                  Consulta y administra las cuentas registradas.
+                </p>
 
-            <!-- <button
-              type="button"
-              (click)="refresh()"
-              class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm transition hover:bg-(--crm-bg)">
-              Actualizar
-            </button> -->
+              </div>
 
-          </div>
+              <div class="flex flex-wrap items-center gap-2">
+
+                <!-- GÉNERO -->
+
+                <label class="floating-label">
+
+                  <select
+                    class="select select-bordered select-sm"
+                    formControlName="genero">
+
+                    <option value="">Todos</option>
+                    <option value="MASCULINO">Masculino</option>
+                    <option value="FEMENINO">Femenino</option>
+
+                  </select>
+
+                  <span>Género</span>
+
+                </label>
+
+                <!-- ESTADO -->
+
+                <label class="floating-label">
+
+                  <select
+                    class="select select-bordered select-sm"
+                    formControlName="isActive">
+
+                    <option value="">Todos</option>
+                    <option value="true">Activos</option>
+                    <option value="false">Inactivos</option>
+
+                  </select>
+
+                  <span>Estado</span>
+
+                </label>
+
+                <!-- BÚSQUEDA GENERAL -->
+
+                <input
+                  type="search"
+                  placeholder="Buscar usuario..."
+                  class="input input-bordered input-sm w-full sm:w-52"
+                  formControlName="termino" />
+
+                <!-- BÚSQUEDA AVANZADA -->
+
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  [class.btn-primary]="busquedaAvanzada()"
+                  [class.btn-outline]="!busquedaAvanzada()"
+                  (click)="toggleBusquedaAvanzada()">
+
+                  <svg xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.8"
+                    stroke="currentColor"
+                    class="size-5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M3 5h18M6 12h12m-9 7h6" />
+                  </svg>
+
+                  {{ busquedaAvanzada() ? 'Básica' : 'Avanzada' }}
+
+                </button>
+
+                <!-- BUSCAR: SOLO EN MODO AVANZADO -->
+
+                @if (busquedaAvanzada()) {
+
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="usersResource.isLoading()">
+
+                    @if (usersResource.isLoading()) {
+
+                      <span class="loading loading-spinner loading-xs"></span>
+
+                    } @else {
+
+                      <svg xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke="currentColor"
+                        class="size-4">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" d="m16 16 4 4" />
+                      </svg>
+
+                    }
+
+                    Buscar
+
+                  </button>
+
+                }
+
+                <!-- LIMPIAR -->
+
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  (click)="limpiarBusqueda()">
+
+                  Limpiar
+
+                </button>
+
+              </div>
+
+            </div>
+
+            <!-- ====================================== -->
+            <!-- FILTROS AVANZADOS -->
+            <!-- ====================================== -->
+
+            @if (busquedaAvanzada()) {
+
+              <div class="mt-5 rounded-lg border border-(--crm-border) bg-(--crm-bg) p-4">
+
+                <div class="mb-4 flex items-center justify-between">
+
+                  <h3 class="text-sm font-semibold text-(--crm-text-active)">
+                    Filtros de búsqueda avanzada
+                  </h3>
+
+                  <span class="badge badge-info badge-outline">
+                    Filtros adicionales
+                  </span>
+
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+                  <!-- NOMBRE -->
+
+                  <label class="floating-label">
+
+                    <input
+                      type="text"
+                      class="input input-bordered w-full"
+                      placeholder="Nombre"
+                      formControlName="nombre" />
+
+                    <span>Nombre</span>
+
+                  </label>
+
+                  <!-- APELLIDOS -->
+
+                  <label class="floating-label">
+
+                    <input
+                      type="text"
+                      class="input input-bordered w-full"
+                      placeholder="Apellidos"
+                      formControlName="apellidos" />
+
+                    <span>Apellidos</span>
+
+                  </label>
+
+                  <!-- EMAIL -->
+
+                  <label class="floating-label">
+
+                    <input
+                      type="email"
+                      class="input input-bordered w-full"
+                      placeholder="Correo electrónico"
+                      formControlName="email" />
+
+                    <span>Correo electrónico</span>
+
+                  </label>
+
+                  <!-- CI -->
+
+                  <label class="floating-label">
+
+                    <input
+                      type="text"
+                      class="input input-bordered w-full"
+                      placeholder="Carnet de identidad"
+                      formControlName="ci" />
+
+                    <span>Carnet de identidad</span>
+
+                  </label>
+
+                  <!-- TELÉFONO -->
+
+                  <label class="floating-label">
+
+                    <input
+                      type="text"
+                      class="input input-bordered w-full"
+                      placeholder="Teléfono"
+                      formControlName="telefono" />
+
+                    <span>Teléfono</span>
+
+                  </label>
+
+                  <!-- DIRECCIÓN -->
+
+                  <label class="floating-label">
+
+                    <input
+                      type="text"
+                      class="input input-bordered w-full"
+                      placeholder="Dirección"
+                      formControlName="direccion" />
+
+                    <span>Dirección</span>
+
+                  </label>
+
+                  <!-- FECHA DESDE -->
+
+                  <label class="floating-label">
+
+                    <input
+                      type="date"
+                      class="input input-bordered w-full"
+                      formControlName="deFechaNac" />
+
+                    <span>Fecha de nacimiento desde</span>
+
+                  </label>
+
+                  <!-- FECHA HASTA -->
+
+                  <label class="floating-label">
+
+                    <input
+                      type="date"
+                      class="input input-bordered w-full"
+                      formControlName="alFechaNac" />
+
+                    <span>Fecha de nacimiento hasta</span>
+
+                  </label>
+
+                </div>
+
+                <div class="mt-4 flex justify-end">
+
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    (click)="toggleBusquedaAvanzada()">
+
+                    Ocultar filtros avanzados
+
+                  </button>
+
+                </div>
+
+              </div>
+
+            }
+
+          </form>
 
         </div>
 
+        <!-- ====================================== -->
         <!-- CARGANDO -->
+        <!-- ====================================== -->
 
         @if (usersResource.isLoading()) {
 
-        <div class="flex justify-center p-12">
-          <span class="loading loading-spinner loading-lg text-primary"></span>
-        </div>
+          <div class="flex justify-center p-12">
+
+            <span class="loading loading-spinner loading-lg text-primary"></span>
+
+          </div>
+
+        } @else if (usersResource.error()) {
+
+          <div class="p-10 text-center">
+
+            <p class="font-medium text-error">
+              No se pudo cargar el listado de usuarios.
+            </p>
+
+            <p class="mt-2 text-sm text-(--crm-text-muted)">
+              Verifica la conexión con el servidor.
+            </p>
+
+          </div>
 
         } @else {
 
-        <!-- TABLA -->
+          <!-- ====================================== -->
+          <!-- TABLA -->
+          <!-- ====================================== -->
 
-        <div class="overflow-x-auto">
+          <div class="overflow-x-auto">
 
-          <table class="w-full min-w-187.5 text-left text-sm">
+            <table class="w-full min-w-187.5 text-left text-sm">
 
-            <thead class="bg-(--crm-bg) text-(--crm-text-muted)">
-              <tr>
-                <th class="px-5 py-4 font-medium">Usuario</th>
-                <th class="px-5 py-4 font-medium">Correo</th>
-                <th class="px-5 py-4 font-medium">CI</th>
-                <th class="px-5 py-4 font-medium">Estado</th>
-                <th class="px-5 py-4 text-right font-medium">Acciones</th>
-              </tr>
-            </thead>
+              <thead class="bg-(--crm-bg) text-(--crm-text-muted)">
 
-            <tbody class="divide-y divide-(--crm-border)">
+                <tr>
 
-              @for (user of usersResource.value()?.users; track user._id) {
+                  <th class="px-5 py-4 font-medium">Usuario</th>
+                  <th class="px-5 py-4 font-medium">Correo</th>
+                  <th class="px-5 py-4 font-medium">CI</th>
+                  <th class="px-5 py-4 font-medium">Estado</th>
+                  <th class="px-5 py-4 text-right font-medium">Acciones</th>
 
-              <tr class="transition hover:bg-(--crm-bg)">
+                </tr>
 
-                <td class="px-5 py-4">
-                  <div class="flex items-center gap-3">
+              </thead>
 
-                    <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-blue-500/10">
+              <tbody class="divide-y divide-(--crm-border)">
 
-                      <img [src]="user.foto || 'assets/images/avatar.png'" alt="Avatar de usuario"
-                        class="h-full w-full rounded-full object-cover" />
+                @for (user of usersResource.value()?.users ?? []; track user._id) {
 
-                    </div>
+                  <tr class="transition hover:bg-(--crm-bg)">
 
-                    <div>
-                      <p class="font-medium text-(--crm-text-active)">
-                        {{ user.nombre }} {{ user.apellidos }}
-                      </p>
+                    <!-- USUARIO -->
 
-                      <p class="mt-1 text-xs text-(--crm-text-muted)">
-                        {{ user.genero }}
-                      </p>
-                    </div>
+                    <td class="px-5 py-4">
 
-                  </div>
-                </td>
+                      <div class="flex items-center gap-3">
 
-                <td class="px-5 py-4">
-                  {{ user.email }}
-                </td>
+                        <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-blue-500/10">
 
-                <td class="px-5 py-4">
-                  <span class="rounded-md bg-purple-500/10 px-2.5 py-1 text-xs font-medium text-purple-500">
-                    {{ user.ci }}
-                  </span>
-                </td>
+                          <img
+                            [src]="user.foto || 'assets/images/avatar.png'"
+                            alt="Avatar de usuario"
+                            class="h-full w-full rounded-full object-cover" />
 
-                <td class="px-5 py-4">
+                        </div>
 
-                  @if (user.isActive) {
-                  <span class="inline-flex items-center gap-2 text-green-500">
-                    <span class="h-2 w-2 rounded-full bg-green-500"></span>
-                    Activo
-                  </span>
-                  } @else {
-                  <span class="inline-flex items-center gap-2 text-orange-500">
-                    <span class="h-2 w-2 rounded-full bg-orange-500"></span>
-                    Inactivo
-                  </span>
-                  }
+                        <div>
 
-                </td>
+                          <p class="font-medium text-(--crm-text-active)">
+                            {{ user.nombre }} {{ user.apellidos }}
+                          </p>
 
-                <td class="px-5 py-4">
+                          <p class="mt-1 text-xs text-(--crm-text-muted)">
+                            {{ user.genero || 'Sin especificar' }}
+                          </p>
 
-                  <div class="flex justify-end gap-2">
+                        </div>
 
-                    <button type="button" [routerLink]="['/user-edit', user._id]" aria-label="Editar usuario"
-                      class="rounded-lg border border-(--crm-border) p-2 transition hover:bg-blue-500/10 hover:text-blue-500">
+                      </div>
 
-                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.7">
-                        <path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
-                      </svg>
+                    </td>
 
-                    </button>
+                    <!-- CORREO -->
 
-                  </div>
+                    <td class="px-5 py-4">
+                      {{ user.email }}
+                    </td>
 
-                </td>
+                    <!-- CI -->
 
-              </tr>
+                    <td class="px-5 py-4">
 
-              } @empty {
+                      <span class="rounded-md bg-purple-500/10 px-2.5 py-1 text-xs font-medium text-purple-500">
+                        {{ user.ci || 'Sin CI' }}
+                      </span>
 
-              <tr>
-                <td colspan="5" class="px-5 py-12 text-center text-(--crm-text-muted)">
-                  No se encontraron usuarios.
-                </td>
-              </tr>
+                    </td>
 
-              }
+                    <!-- ESTADO -->
 
-            </tbody>
+                    <td class="px-5 py-4">
 
-          </table>
+                      @if (user.isActive) {
 
-        </div>
+                        <span class="inline-flex items-center gap-2 text-green-500">
 
-        <!-- PAGINACIÓN -->
+                          <span class="h-2 w-2 rounded-full bg-green-500"></span>
 
-        <div
-          class="flex flex-col gap-3 border-t border-(--crm-border) p-4 sm:flex-row sm:items-center sm:justify-between">
+                          Activo
 
-          <p class="text-sm text-(--crm-text-muted)">
-            Página {{ currentPage() }}
-            · {{ usersResource.value()?.count ?? 0 }} usuarios
-          </p>
+                        </span>
 
-          <div class="flex flex-wrap items-center gap-2">
+                      } @else {
 
-            <button type="button" [disabled]="currentPage() <= 1"
-              class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm disabled:opacity-40">
-              Anterior
-            </button>
+                        <span class="inline-flex items-center gap-2 text-orange-500">
 
-            <button type="button" [class.bg-blue-600]="currentPage() === 1" [class.text-white]="currentPage() === 1"
-              class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm">
-              1
-            </button>
+                          <span class="h-2 w-2 rounded-full bg-orange-500"></span>
 
-            <button type="button" [class.bg-blue-600]="currentPage() === 2" [class.text-white]="currentPage() === 2"
-              class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm">
-              2
-            </button>
+                          Inactivo
 
-            <button type="button" [disabled]="currentPage() >= (usersResource.value()?.count ?? 0) / usersPerPage()"
-              class="rounded-lg border border-(--crm-border) px-3 py-2 text-sm disabled:opacity-40">
-              Siguiente
-            </button>
-            <app-pagination [pages]="usersResource.value()?.pages ?? 0" [currentPage]="currentPage()" />
+                        </span>
+
+                      }
+
+                    </td>
+
+                    <!-- ACCIONES -->
+
+                    <td class="px-5 py-4">
+
+                      <div class="flex justify-end gap-2">
+
+                        <button  [routerLink]="['/users', user._id]"
+                          type="button"
+                          aria-label="Editar usuario"
+                          class="rounded-lg border border-(--crm-border) p-2 transition hover:bg-blue-500/10 hover:text-blue-500">
+
+                          <svg xmlns="http://www.w3.org/2000/svg"
+                            width="17"
+                            height="17"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7">
+                            <path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
+                          </svg>
+
+                        </button>
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+
+                } @empty {
+
+                  <tr>
+
+                    <td colspan="5" class="px-5 py-12 text-center text-(--crm-text-muted)">
+                      No se encontraron usuarios.
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
           </div>
 
-        </div>
+          <!-- ====================================== -->
+          <!-- PAGINACIÓN -->
+          <!-- ====================================== -->
+
+          <div class="flex flex-col gap-4 border-t border-(--crm-border) p-4 sm:flex-row sm:items-center sm:justify-between">
+
+            <!-- INFORMACIÓN -->
+
+            <p class="text-sm text-(--crm-text-muted)">
+
+              Página
+
+              <span class="font-medium text-(--crm-text)">
+                {{ currentPage() }}
+              </span>
+
+              ·
+
+              <span class="font-medium text-(--crm-text)">
+                {{ usersResource.value()?.count ?? 0 }}
+              </span>
+
+              usuarios
+
+            </p>
+
+            <!-- REGISTROS POR PÁGINA -->
+
+            <div class="flex items-center justify-center gap-2">
+
+              <span class="text-sm whitespace-nowrap text-(--crm-text-muted)">
+                Por página
+              </span>
+
+              <select
+                class="h-10 w-24 rounded-lg border border-(--crm-border) bg-(--crm-sidebar) px-3 text-sm text-(--crm-text) outline-none focus:border-blue-500"
+                [value]="usersPerPage()"
+                (change)="changePageSize($event)">
+
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+
+              </select>
+
+            </div>
+
+            <!-- CONTROLES -->
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+
+              <app-pagination
+                [pages]="usersResource.value()?.pages ?? 0"
+                [currentPage]="currentPage()" />
+
+            </div>
+
+          </div>
 
         }
 

@@ -11,7 +11,7 @@
 
 </div>
  -->
-<div class="join">
+<!-- <div class="join">
   <a
     class="join-item btn"
     [class.btn-disabled]="currentPage() === 1"
@@ -47,4 +47,70 @@
   >
     »
   </a>
-</div>
+</div> -->
+
+@if (pages() > 1) {
+  <nav class="flex items-center gap-1.5" aria-label="Paginación">
+
+    <!-- Anterior -->
+    <a
+      [routerLink]="[]"
+      [queryParams]="{ page: previousPage() }"
+      queryParamsHandling="merge"
+      class="flex h-10 min-w-10 items-center justify-center rounded-lg
+             border border-(--crm-border) px-3 text-sm
+             transition-colors hover:bg-white/5"
+      [class.pointer-events-none]="currentPage() === 1"
+      [class.opacity-40]="currentPage() === 1"
+      [attr.aria-disabled]="currentPage() === 1"
+    >
+      <span class="mr-1">«</span>
+      <span class="hidden sm:inline">Anterior</span>
+    </a>
+
+    <!-- Números -->
+    @for (page of getPagesList(); track $index) {
+      @if (page === 'ellipsis') {
+        <span
+          class="flex h-10 min-w-10 items-center justify-center
+                 rounded-lg bg-white/5 text-sm text-(--crm-text-muted)"
+        >
+          ...
+        </span>
+      } @else {
+        <a
+          [routerLink]="[]"
+          [queryParams]="{ page: page }"
+          queryParamsHandling="merge"
+          class="flex h-10 min-w-10 items-center justify-center
+                 rounded-lg border border-(--crm-border)
+                 px-3 text-sm transition-colors hover:bg-white/5"
+          [class.bg-blue-600]="page === currentPage()"
+          [class.text-white]="page === currentPage()"
+          [class.border-blue-600]="page === currentPage()"
+          [class.font-semibold]="page === currentPage()"
+          [attr.aria-current]="page === currentPage() ? 'page' : null"
+        >
+          {{ page }}
+        </a>
+      }
+    }
+
+    <!-- Siguiente -->
+    <a
+      [routerLink]="[]"
+      [queryParams]="{ page: nextPage() }"
+      queryParamsHandling="merge"
+      class="flex h-10 min-w-10 items-center justify-center rounded-lg
+             border border-(--crm-border) px-3 text-sm
+             transition-colors hover:bg-white/5"
+      [class.pointer-events-none]="currentPage() === pages()"
+      [class.opacity-40]="currentPage() === pages()"
+      [attr.aria-disabled]="currentPage() === pages()"
+    >
+      <span class="hidden sm:inline">Siguiente</span>
+      <span class="ml-1">»</span>
+    </a>
+
+  </nav>
+}

@@ -1,471 +1,699 @@
 
-<div class="min-h-screen bg-slate-50 px-4 py-6 text-slate-800 sm:px-6 lg:px-8">
 
-  <!-- Encabezado -->
-  <div class="mx-auto mb-6 max-w-6xl">
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <div class="mb-2 flex items-center gap-2 text-sm text-slate-500">
-          <a routerLink="/dashboard" class="hover:text-[#004CC8]">
-            Inicio
-          </a>
-          <span>/</span>
-          <a routerLink="/users/list" class="hover:text-[#004CC8]">
-            Usuarios
-          </a>
-          <span>/</span>
-          <span class="text-slate-700">
-            {{ isNewUser() ? 'Nuevo' : 'Editar' }}
-          </span>
-        </div>
+<div class="min-h-screen w-full bg-(--crm-bg) text-(--crm-text) transition-colors duration-300">
 
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-          {{ pageTitle() }}
-        </h1>
+  <main class="min-h-screen p-3 md:p-6 lg:p-8">
 
-        <p class="mt-1 text-sm text-slate-500">
-          {{ pageDescription() }}
-        </p>
-      </div>
+    <div class="mx-auto max-w-7xl space-y-6">
+      <pre>{{ userResource.value() | json }}</pre>
+      <!-- ENCABEZADO -->
+      <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
-      <button
-        type="button"
-        (click)="goBack()"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-300
-               bg-white px-4 py-2.5 text-sm font-semibold text-slate-700
-               transition hover:bg-slate-100">
-        <span aria-hidden="true">←</span>
-        Volver
-      </button>
-    </div>
-  </div>
-
-  <pre>{{ userForm.value | json }}</pre>
-  <!-- Cargando -->
-  @if (isLoading()) {
-    <div class="mx-auto max-w-6xl rounded-xl border border-slate-200 bg-white p-10 text-center">
-      <div class="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4
-                  border-slate-200 border-t-[#004CC8]"></div>
-      <p class="text-sm text-slate-500">Cargando información del usuario...</p>
-    </div>
-  } @else {
-
-    <form
-      [formGroup]="userForm"
-      (ngSubmit)="onSubmit()"
-      class="mx-auto max-w-6xl space-y-6"
-      novalidate>
-
-      <!-- Mensaje de error -->
-      @if (errorMessage()) {
-        <div
-          role="alert"
-          class="flex items-start gap-3 rounded-xl border border-red-200
-                 bg-red-50 p-4 text-sm text-red-700">
-          <span class="font-bold">!</span>
-          <p>{{ errorMessage() }}</p>
-        </div>
-      }
-
-      <!-- Información personal -->
-      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-
-        <div class="flex items-center gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#004CC8]">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.8" class="h-5 w-5">
-              <circle cx="12" cy="8" r="4"></circle>
-              <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
-            </svg>
-          </div>
-
-          <div>
-            <h2 class="font-semibold text-slate-900">Datos personales</h2>
-            <p class="text-sm text-slate-500">
-              Información general y datos de contacto.
-            </p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 gap-x-6 gap-y-5 p-5 sm:grid-cols-2 sm:p-6">
-
-          <!-- Nombre -->
-          <div>
-            <label for="nombre" class="mb-1.5 block text-sm font-medium text-slate-700">
-              Nombre <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="nombre"
-              type="text"
-              formControlName="nombre"
-              autocomplete="given-name"
-              placeholder="Ingrese el nombre"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
-                     text-sm outline-none transition placeholder:text-slate-400
-                     focus:border-[#004CC8] focus:ring-2 focus:ring-blue-100"
-              [class.border-red-500]="userForm.controls.nombre.invalid && userForm.controls.nombre.touched">
-            @if (getFieldError('nombre')) {
-              <p class="mt-1 text-xs text-red-600">{{ getFieldError('nombre') }}</p>
+        <div>
+          <h1 class="text-2xl font-bold text-(--crm-text-active)">
+            @if (isNewUser()) {
+              Nuevo usuario
+            } @else {
+              Editar usuario
             }
-          </div>
+          </h1>
 
-          <!-- Apellidos -->
-          <div>
-            <label for="apellidos" class="mb-1.5 block text-sm font-medium text-slate-700">
-              Apellidos <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="apellidos"
-              type="text"
-              formControlName="apellidos"
-              autocomplete="family-name"
-              placeholder="Ingrese los apellidos"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
-                     text-sm outline-none transition placeholder:text-slate-400
-                     focus:border-[#004CC8] focus:ring-2 focus:ring-blue-100"
-              [class.border-red-500]="userForm.controls.apellidos.invalid && userForm.controls.apellidos.touched">
-            @if (getFieldError('apellidos')) {
-              <p class="mt-1 text-xs text-red-600">{{ getFieldError('apellidos') }}</p>
+          <p class="mt-1 text-sm text-(--crm-text-muted)">
+            @if (isNewUser()) {
+              Registra un nuevo usuario y configura sus accesos al sistema.
+            } @else {
+              Modifica la información y los permisos del usuario.
             }
-          </div>
-
-          <!-- CI -->
-          <div>
-            <label for="ci" class="mb-1.5 block text-sm font-medium text-slate-700">
-              Cédula de identidad (CI) <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="ci"
-              type="text"
-              formControlName="ci"
-              placeholder="Ingrese el CI"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
-                     text-sm outline-none transition placeholder:text-slate-400
-                     focus:border-[#004CC8] focus:ring-2 focus:ring-blue-100">
-            @if (getFieldError('ci')) {
-              <p class="mt-1 text-xs text-red-600">{{ getFieldError('ci') }}</p>
-            }
-          </div>
-
-          <!-- Fecha de nacimiento -->
-          <div>
-            <label for="fechaNac" class="mb-1.5 block text-sm font-medium text-slate-700">
-              Fecha de nacimiento <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="fechaNac"
-              type="date"
-              formControlName="fechaNac"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
-                     text-sm outline-none transition focus:border-[#004CC8]
-                     focus:ring-2 focus:ring-blue-100">
-            @if (getFieldError('fechaNac')) {
-              <p class="mt-1 text-xs text-red-600">{{ getFieldError('fechaNac') }}</p>
-            }
-          </div>
-
-          <!-- Email -->
-          <div>
-            <label for="email" class="mb-1.5 block text-sm font-medium text-slate-700">
-              Correo electrónico <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="email"
-              type="email"
-              formControlName="email"
-              autocomplete="email"
-              placeholder="usuario@ejemplo.com"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
-                     text-sm outline-none transition placeholder:text-slate-400
-                     focus:border-[#004CC8] focus:ring-2 focus:ring-blue-100">
-            @if (getFieldError('email')) {
-              <p class="mt-1 text-xs text-red-600">{{ getFieldError('email') }}</p>
-            }
-          </div>
-
-          <!-- Teléfono -->
-          <div>
-            <label for="telefono" class="mb-1.5 block text-sm font-medium text-slate-700">
-              Teléfono <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="telefono"
-              type="tel"
-              formControlName="telefono"
-              autocomplete="tel"
-              placeholder="Ingrese el teléfono"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
-                     text-sm outline-none transition placeholder:text-slate-400
-                     focus:border-[#004CC8] focus:ring-2 focus:ring-blue-100">
-            @if (getFieldError('telefono')) {
-              <p class="mt-1 text-xs text-red-600">{{ getFieldError('telefono') }}</p>
-            }
-          </div>
-
-          <!-- Dirección -->
-          <div class="sm:col-span-2">
-            <label for="direccion" class="mb-1.5 block text-sm font-medium text-slate-700">
-              Dirección <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="direccion"
-              type="text"
-              formControlName="direccion"
-              autocomplete="street-address"
-              placeholder="Ingrese la dirección"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
-                     text-sm outline-none transition placeholder:text-slate-400
-                     focus:border-[#004CC8] focus:ring-2 focus:ring-blue-100">
-            @if (getFieldError('direccion')) {
-              <p class="mt-1 text-xs text-red-600">{{ getFieldError('direccion') }}</p>
-            }
-          </div>
-
-          <!-- Género -->
-          <div>
-            <label for="genero" class="mb-1.5 block text-sm font-medium text-slate-700">
-              Género <span class="text-red-500">*</span>
-            </label>
-            <select
-              id="genero"
-              formControlName="genero"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5
-                     text-sm outline-none transition focus:border-[#004CC8]
-                     focus:ring-2 focus:ring-blue-100">
-              <option value="MASCULINO">Masculino</option>
-              <option value="FEMENINO">Femenino</option>
-              <option value="OTRO">Otro</option>
-            </select>
-          </div>
-
-          <!-- Estado -->
-          <div>
-            <span class="mb-1.5 block text-sm font-medium text-slate-700">
-              Estado del usuario
-            </span>
-            <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg
-                          border border-slate-200 px-3.5 py-2.5 hover:bg-slate-50">
-              <input
-                type="checkbox"
-                formControlName="isActive"
-                class="h-4 w-4 rounded border-slate-300 accent-[#004CC8]">
-              <span class="text-sm text-slate-700">Usuario activo</span>
-            </label>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- Seguridad -->
-      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-
-        <div class="flex items-center gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#004CC8]">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.8" class="h-5 w-5">
-              <rect x="4" y="10" width="16" height="11" rx="2"></rect>
-              <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-            </svg>
-          </div>
-
-          <div>
-            <h2 class="font-semibold text-slate-900">Seguridad y acceso</h2>
-            <p class="text-sm text-slate-500">
-              Configura la contraseña de acceso.
-            </p>
-          </div>
-        </div>
-
-        <div class="p-5 sm:p-6">
-          <div class="max-w-xl">
-            <label for="password" class="mb-1.5 block text-sm font-medium text-slate-700">
-              Contraseña
-              @if (isNewUser()) {
-                <span class="text-red-500">*</span>
-              }
-            </label>
-
-            <div class="relative">
-              <input
-                id="password"
-                [type]="showPassword() ? 'text' : 'password'"
-                formControlName="password"
-                autocomplete="new-password"
-                [placeholder]="isNewUser()
-                  ? 'Mínimo 6 caracteres'
-                  : 'Dejar vacío para conservar la contraseña'"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3.5
-                       py-2.5 pr-20 text-sm outline-none transition
-                       placeholder:text-slate-400 focus:border-[#004CC8]
-                       focus:ring-2 focus:ring-blue-100">
-
-              <button
-                type="button"
-                (click)="togglePasswordVisibility()"
-                class="absolute inset-y-0 right-0 px-3 text-xs font-semibold
-                       text-[#004CC8] hover:text-blue-800">
-                {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
-              </button>
-            </div>
-
-            @if (getFieldError('password')) {
-              <p class="mt-1 text-xs text-red-600">
-                {{ getFieldError('password') }}
-              </p>
-            }
-
-            @if (!isNewUser()) {
-              <p class="mt-1.5 text-xs text-slate-500">
-                Si no deseas cambiar la contraseña, deja este campo vacío.
-              </p>
-            }
-          </div>
-        </div>
-      </section>
-
-      <!-- Roles -->
-      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-
-        <div class="flex items-center gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#004CC8]">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.8" class="h-5 w-5">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="10" cy="7" r="4"></circle>
-              <path d="M20 8v6m-3-3h6"></path>
-            </svg>
-          </div>
-
-          <div>
-            <h2 class="font-semibold text-slate-900">Roles y permisos</h2>
-            <p class="text-sm text-slate-500">
-              Selecciona los roles que tendrá este usuario.
-            </p>
-          </div>
-        </div>
-
-        <div class="p-5 sm:p-6">
-          @if (roles().length > 0) {
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              @for (role of roles(); track role._id) {
-                <label
-                  class="flex cursor-pointer items-start gap-3 rounded-lg border
-                         border-slate-200 p-4 transition hover:border-blue-300
-                         hover:bg-blue-50/40"
-                  [class.border-blue-400]="hasRole(role._id)"
-                  [class.bg-blue-50]="hasRole(role._id)">
-
-                  <input
-                    type="checkbox"
-                    class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#004CC8]"
-                    [checked]="hasRole(role._id)"
-                    (change)="toggleRole(role._id, $any($event.target).checked)">
-
-                  <!-- <span class="min-w-0">
-                    <span class="block text-sm font-semibold text-slate-800">
-                      {{ role.nombre }}
-                    </span>
-                    @if (role.descripcion) {
-                      <span class="mt-1 block text-xs text-slate-500">
-                        {{ role.descripcion }}
-                      </span>
-                    }
-                  </span> -->
-                </label>
-              }
-            </div>
-          } @else {
-            <div class="rounded-lg border border-dashed border-slate-300 p-6 text-center">
-              <p class="text-sm text-slate-500">
-                No hay roles disponibles para seleccionar.
-              </p>
-            </div>
-          }
-
-          <p class="mt-3 text-xs text-slate-500">
-            Roles seleccionados: {{ userForm.controls.roles.value.length }}
           </p>
         </div>
-      </section>
-
-      <!-- Cargo / unidad actual -->
-     <!--  @if (!isNewUser() && user(); as currentUser) {
-        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
-            <h2 class="font-semibold text-slate-900">Asignación institucional</h2>
-            <p class="mt-1 text-sm text-slate-500">
-              Datos de unidad asociados al usuario.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3 sm:p-6">
-            <div>
-              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Unidad organizacional
-              </p>
-              <p class="mt-1 text-sm font-medium text-slate-800">
-                {{ currentUser.idUnidadOrg?.nombre ?? 'Sin asignar' }}
-              </p>
-            </div>
-
-            <div>
-              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Unidad funcional
-              </p>
-              <p class="mt-1 text-sm font-medium text-slate-800">
-                {{ currentUser.idUnidadFuncional?.nombre ?? 'Sin asignar' }}
-              </p>
-            </div>
-
-            <div>
-              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Subunidad
-              </p>
-              <p class="mt-1 text-sm font-medium text-slate-800">
-                {{ currentUser.idSubUnidad?.nombre ?? 'Sin asignar' }}
-              </p>
-            </div>
-          </div>
-        </section>
-      } -->
-
-      <!-- Acciones -->
-      <div class="sticky bottom-0 z-10 flex flex-col-reverse justify-end gap-3
-                  rounded-xl border border-slate-200 bg-white/95 p-4 shadow-lg
-                  backdrop-blur sm:flex-row sm:items-center sm:px-6">
 
         <button
           type="button"
-          (click)="goBack()"
-          [disabled]="isPosting()"
-          class="rounded-lg border border-slate-300 bg-white px-5 py-2.5
-                 text-sm font-semibold text-slate-700 transition
-                 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50">
-          Cancelar
+          routerLink="/users"
+          class="btn btn-ghost btn-sm"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="size-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"
+            />
+          </svg>
+
+          Volver al listado
         </button>
 
-        <button
-          type="submit"
-          [disabled]="isPosting() || isLoading()"
-          class="inline-flex items-center justify-center gap-2 rounded-lg
-                 bg-[#004CC8] px-6 py-2.5 text-sm font-semibold text-white
-                 shadow-sm transition hover:bg-blue-800
-                 disabled:cursor-not-allowed disabled:opacity-60">
+      </section>
 
-          @if (isPosting()) {
-            <span class="h-4 w-4 animate-spin rounded-full border-2
-                         border-white/40 border-t-white"></span>
-            Guardando...
-          } @else {
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" class="h-4 w-4">
-              <path d="M5 12l4 4L19 6"></path>
-            </svg>
-            {{ isNewUser() ? 'Registrar usuario' : 'Guardar cambios' }}
+      <!-- CARGANDO USUARIO -->
+      @if (!isNewUser() && userResource.isLoading()) {
+
+        <div class="flex justify-center rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-12">
+          <span class="loading loading-spinner loading-lg text-primary"></span>
+        </div>
+
+      } @else if (!isNewUser() && userResource.error()) {
+
+        <div class="alert alert-error">
+          <span>No se pudo cargar la información del usuario.</span>
+        </div>
+
+      } @else {
+
+        <!-- FORMULARIO -->
+        <form
+          [formGroup]="userForm"
+          (ngSubmit)="onSubmit()"
+          autocomplete="off"
+          class="space-y-6"
+        >
+
+          <!-- ====================================== -->
+          <!-- DATOS GENERALES -->
+          <!-- ====================================== -->
+
+          <section class="overflow-hidden rounded-xl border border-(--crm-border) bg-(--crm-sidebar)">
+
+            <div class="border-b border-(--crm-border) p-5">
+
+              <div class="flex items-center gap-3">
+
+                <div class="flex size-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="size-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0"
+                    />
+                  </svg>
+                </div>
+
+                <div>
+                  <h2 class="font-semibold text-(--crm-text-active)">
+                    Datos generales
+                  </h2>
+
+                  <p class="text-xs text-(--crm-text-muted)">
+                    Información personal del usuario.
+                  </p>
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 p-5 lg:grid-cols-2">
+
+              <!-- COLUMNA IZQUIERDA -->
+              <div class="flex flex-col gap-4">
+
+                <!-- NOMBRE -->
+                <div>
+                  <label class="floating-label">
+                    <span>Nombre</span>
+
+                    <input
+                      type="text"
+                      placeholder="Nombre"
+                      class="input input-bordered w-full"
+                      formControlName="nombre"
+                      [class.input-error]="getFieldError('nombre')"
+                    />
+                  </label>
+
+                  <form-error-label
+                    [errorMessage]="getFieldError('nombre')"
+                  />
+                </div>
+
+                <!-- APELLIDOS -->
+                <div>
+                  <label class="floating-label">
+                    <span>Apellidos</span>
+
+                    <input
+                      type="text"
+                      placeholder="Apellidos"
+                      class="input input-bordered w-full"
+                      formControlName="apellidos"
+                      [class.input-error]="getFieldError('apellidos')"
+                    />
+                  </label>
+
+                  <form-error-label
+                    [errorMessage]="getFieldError('apellidos')"
+                  />
+                </div>
+
+                <!-- EMAIL -->
+                <div>
+                  <label class="floating-label">
+                    <span>Correo electrónico</span>
+
+                    <input
+                      type="email"
+                      placeholder="Correo electrónico"
+                      class="input input-bordered w-full"
+                      formControlName="email"
+                      [class.input-error]="getFieldError('email')"
+                    />
+                  </label>
+
+                  <form-error-label
+                    [errorMessage]="getFieldError('email')"
+                  />
+                </div>
+
+                <!-- CONTRASEÑA -->
+                <div>
+
+                  <label class="floating-label relative">
+
+                    <span>
+                      {{ isNewUser() ? 'Contraseña' : 'Nueva contraseña (opcional)' }}
+                    </span>
+
+                    <input
+                      [type]="showPassword ? 'text' : 'password'"
+                      class="input input-bordered w-full pr-12"
+                      formControlName="password"
+                      [placeholder]="
+                        isNewUser()
+                          ? 'Contraseña'
+                          : 'Dejar vacío para conservar la actual'
+                      "
+                      [class.input-error]="getFieldError('password')"
+                    />
+
+                    <button
+                      type="button"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-(--crm-text-muted)"
+                      (click)="togglePasswordVisibility()"
+                      aria-label="Mostrar u ocultar contraseña"
+                    >
+                      @if (showPassword) {
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="size-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.9 10.9 0 0 1 12 5c5.5 0 9 7 9 7a14 14 0 0 1-3.1 3.8M6.2 6.2C3.9 7.8 3 12 3 12s3.5 7 9 7a9.9 9.9 0 0 0 4-.8"
+                          />
+                        </svg>
+                      } @else {
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="size-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M2.25 12s3.5-7 9.75-7 9.75 7 9.75 7-3.5 7-9.75 7-9.75-7-9.75-7Z"
+                          />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      }
+                    </button>
+
+                  </label>
+
+                  <form-error-label
+                    [errorMessage]="getFieldError('password')"
+                  />
+
+                  @if (!isNewUser()) {
+                    <p class="mt-1 text-xs text-(--crm-text-muted)">
+                      Si no deseas cambiar la contraseña, deja este campo vacío.
+                    </p>
+                  }
+
+                </div>
+
+                <!-- CI Y TELÉFONO -->
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+                  <div>
+                    <label class="floating-label">
+                      <span>Carnet de identidad</span>
+
+                      <input
+                        type="text"
+                        placeholder="CI"
+                        class="input input-bordered w-full"
+                        formControlName="ci"
+                        [class.input-error]="getFieldError('ci')"
+                      />
+                    </label>
+
+                    <form-error-label
+                      [errorMessage]="getFieldError('ci')"
+                    />
+                  </div>
+
+                  <div>
+                    <label class="floating-label">
+                      <span>Teléfono</span>
+
+                      <input
+                        type="text"
+                        placeholder="Teléfono"
+                        class="input input-bordered w-full"
+                        formControlName="telefono"
+                        [class.input-error]="getFieldError('telefono')"
+                      />
+                    </label>
+
+                    <form-error-label
+                      [errorMessage]="getFieldError('telefono')"
+                    />
+                  </div>
+
+                </div>
+
+                <!-- DIRECCIÓN -->
+                <div>
+                  <label class="floating-label">
+                    <span>Dirección</span>
+
+                    <input
+                      type="text"
+                      placeholder="Dirección"
+                      class="input input-bordered w-full"
+                      formControlName="direccion"
+                      [class.input-error]="getFieldError('direccion')"
+                    />
+                  </label>
+
+                  <form-error-label
+                    [errorMessage]="getFieldError('direccion')"
+                  />
+                </div>
+
+              </div>
+
+              <!-- COLUMNA DERECHA -->
+              <div class="flex flex-col gap-4">
+
+                <!-- FECHA DE NACIMIENTO -->
+                <div>
+                  <label class="floating-label">
+                    <span>Fecha de nacimiento</span>
+
+                    <input
+                      type="date"
+                      class="input input-bordered w-full"
+                      formControlName="fechaNac"
+                      [class.input-error]="getFieldError('fechaNac')"
+                    />
+                  </label>
+
+                  <form-error-label
+                    [errorMessage]="getFieldError('fechaNac')"
+                  />
+                </div>
+
+                <!-- GÉNERO -->
+                <div class="rounded-lg border border-(--crm-border) p-4">
+
+                  <p class="mb-3 text-sm font-medium text-(--crm-text-active)">
+                    Género
+                  </p>
+
+                  <div class="flex flex-wrap gap-5">
+
+                    <label class="flex cursor-pointer items-center gap-2">
+                      <input
+                        type="radio"
+                        class="radio radio-sm radio-success"
+                        formControlName="genero"
+                        value="MASCULINO"
+                      />
+
+                      <span class="text-sm">Masculino</span>
+                    </label>
+
+                    <label class="flex cursor-pointer items-center gap-2">
+                      <input
+                        type="radio"
+                        class="radio radio-sm radio-error"
+                        formControlName="genero"
+                        value="FEMENINO"
+                      />
+
+                      <span class="text-sm">Femenino</span>
+                    </label>
+
+                  </div>
+
+                  <form-error-label
+                    [errorMessage]="getFieldError('genero')"
+                  />
+
+                </div>
+
+                <!-- ESTADO -->
+                <div class="rounded-lg border border-(--crm-border) p-4">
+
+                  <div class="flex items-center justify-between">
+
+                    <div>
+                      <p class="text-sm font-medium text-(--crm-text-active)">
+                        Estado del usuario
+                      </p>
+
+                      <p class="mt-1 text-xs text-(--crm-text-muted)">
+                        Habilita o deshabilita el acceso al sistema.
+                      </p>
+                    </div>
+
+                    <input
+                      type="checkbox"
+                      class="toggle toggle-success"
+                      formControlName="isActive"
+                    />
+
+                  </div>
+
+                  <div class="mt-3">
+                    @if (userForm.controls.isActive.value) {
+                      <span class="badge badge-success badge-outline">
+                        Usuario activo
+                      </span>
+                    } @else {
+                      <span class="badge badge-warning badge-outline">
+                        Usuario inactivo
+                      </span>
+                    }
+                  </div>
+
+                </div>
+
+                <!-- INFORMACIÓN DE CARGO -->
+                @if (!isNewUser()) {
+
+                  <div class="rounded-lg border border-(--crm-border) p-4">
+
+                    <h3 class="mb-3 font-semibold text-(--crm-text-active)">
+                      Información del cargo
+                    </h3>
+
+                    <!-- @if (userResource.value()?.idUnidadOrg) {
+                      <div class="mb-3">
+                        <p class="text-xs text-(--crm-text-muted)">
+                          Unidad organizacional
+                        </p>
+
+                        <p class="font-medium">
+                          {{ $any(userResource.value()?.idUnidadOrg)?.nombre ?? '' }}
+                        </p>
+
+                        <p class="text-sm text-(--crm-text-muted)">
+                          {{ $any(userResource.value()?.idUnidadOrg)?.cargo ?? '' }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (userResource.value()?.idUnidadFuncional) {
+                      <div class="mb-3">
+                        <p class="text-xs text-(--crm-text-muted)">
+                          Unidad funcional
+                        </p>
+
+                        <p class="font-medium">
+                          {{ $any(userResource.value()?.idUnidadFuncional)?.nombre ?? '' }}
+                        </p>
+
+                        <p class="text-sm text-(--crm-text-muted)">
+                          {{ $any(userResource.value()?.idUnidadFuncional)?.cargo ?? '' }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (userResource.value()?.idSubUnidad) {
+                      <div>
+                        <p class="text-xs text-(--crm-text-muted)">
+                          Subunidad
+                        </p>
+
+                        <p class="font-medium">
+                          {{ $any(userResource.value()?.idSubUnidad)?.nombre ?? '' }}
+                        </p>
+
+                        <p class="text-sm text-(--crm-text-muted)">
+                          {{ $any(userResource.value()?.idSubUnidad)?.cargo ?? '' }}
+                        </p>
+                      </div>
+                    } -->
+
+                  </div>
+
+                }
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- ====================================== -->
+          <!-- ROLES Y PERMISOS -->
+          <!-- ====================================== -->
+
+          <section class="overflow-hidden rounded-xl border border-(--crm-border) bg-(--crm-sidebar)">
+
+            <div class="border-b border-(--crm-border) p-5">
+
+              <div class="flex items-center gap-3">
+
+                <div class="flex size-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-500">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="size-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 3 4 6v5c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6l-8-3Z"
+                    />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="m9 12 2 2 4-4"
+                    />
+                  </svg>
+                </div>
+
+                <div>
+                  <h2 class="font-semibold text-(--crm-text-active)">
+                    Roles y permisos
+                  </h2>
+
+                  <p class="text-xs text-(--crm-text-muted)">
+                    Selecciona los roles que tendrá asignados el usuario.
+                  </p>
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="p-5">
+
+              @if (rolesResource.isLoading()) {
+
+                <div class="flex justify-center p-8">
+                  <span class="loading loading-spinner loading-md text-primary"></span>
+                </div>
+
+              } @else if (rolesResource.error()) {
+
+                <div class="alert alert-error">
+                  <span>No se pudieron cargar los roles.</span>
+                </div>
+
+              } @else {
+
+                <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+
+                  @for (role of rolesResource.value() ?? []; track role._id) {
+
+                    <label
+                      class="flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-(--crm-border) p-4 text-center transition hover:border-primary hover:bg-primary/5"
+                      [class.border-primary]="hasRole(role._id)"
+                      [class.bg-primary/5]="hasRole(role._id)"
+                    >
+
+                      <input
+                        type="checkbox"
+                        class="checkbox checkbox-primary"
+                        [checked]="hasRole(role._id)"
+                        (change)="toggleRoles(role)"
+                      />
+
+                      <span class="text-sm font-medium">
+                        {{ role.name }}
+                      </span>
+
+                    </label>
+
+                  } @empty {
+
+                    <div class="col-span-full py-8 text-center text-sm text-(--crm-text-muted)">
+                      No existen roles registrados.
+                    </div>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+          </section>
+
+          <!-- ====================================== -->
+          <!-- ERRORES -->
+          <!-- ====================================== -->
+
+          @if (errorMessage()) {
+
+            <div class="alert alert-error">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="size-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 9v4m0 4h.01M10.3 3.9 1.8 18.6A1.5 1.5 0 0 0 3.1 21h17.8a1.5 1.5 0 0 0 1.3-2.4L13.7 3.9a2 2 0 0 0-3.4 0Z"
+                />
+              </svg>
+
+              <span>{{ errorMessage() }}</span>
+            </div>
+
           }
-        </button>
-      </div>
 
-    </form>
-  }
+          <!-- ====================================== -->
+          <!-- BOTONES -->
+          <!-- ====================================== -->
+
+          <section class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+
+            <button
+              type="button"
+              routerLink="/users"
+              class="btn btn-ghost"
+              [disabled]="isPosting()"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="btn btn-primary min-w-44"
+              [disabled]="
+                isPosting() ||
+                userResource.isLoading() ||
+                rolesResource.isLoading()
+              "
+            >
+
+              @if (isPosting()) {
+
+                <span class="loading loading-spinner loading-sm"></span>
+                Guardando...
+
+              } @else {
+
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="size-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8"
+                  />
+                </svg>
+
+                {{ isNewUser() ? 'Registrar usuario' : 'Actualizar usuario' }}
+
+              }
+
+            </button>
+
+          </section>
+
+        </form>
+
+      }
+
+    </div>
+
+  </main>
+
 </div>
+
+<!-- MENSAJE DE ÉXITO -->
+@if (wasSaved()) {
+
+  <div class="alert alert-success fixed bottom-4 right-4 z-50 w-80 shadow-lg">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="size-5"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="m5 12 4 4L19 6"
+      />
+    </svg>
+
+    <span>
+      {{ isNewUser() ? 'Usuario registrado correctamente' : 'Usuario actualizado correctamente' }}
+    </span>
+  </div>
+
+}

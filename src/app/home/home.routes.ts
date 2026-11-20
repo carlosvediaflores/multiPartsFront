@@ -3,6 +3,9 @@ import { HomeLayout } from "./home-layout/home-layout";
 import { HomePage } from "./pages/home-page/home-page";
 import { UsersList } from "../modules/users/pages/users-list/users-list";
 import { NewUser } from "../modules/users/pages/new-user/new-user";
+import { Permisos } from "../modules/users/pages/permisos/permisos";
+import { Roles } from "../modules/users/pages/roles/roles";
+import { RolDetail } from "../modules/users/pages/rol-detail/rol-detail";
 
 
 
@@ -23,9 +26,28 @@ export const homeRoutes: Routes = [
       },
 
       {
-        path: 'user-new',
+        path: 'users/new',
         component: NewUser,
-      }
+      },
+      {
+        path: 'users/:id',
+        component: NewUser,
+      },
+      {
+        path: 'permisos',
+        component: Permisos,
+      },
+       {
+        path: 'roles',
+        component: Roles,
+      },
+
+     {
+        path: 'roles/:id',
+        component: RolDetail,
+      },
+
+
 
 
     ],

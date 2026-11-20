@@ -1,3 +1,21 @@
 :host {
   display: block;
 }
+:host {
+  display: block;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--crm-text);
+}
+
+nav a:not([aria-disabled='true']):hover {
+  border-color: #3b82f6;
+}
+
+nav a[aria-current='page'] {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: white;
+}
