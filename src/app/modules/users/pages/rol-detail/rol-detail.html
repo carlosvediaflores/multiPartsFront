@@ -1,1 +1,195 @@
-<p>rol-detail works!</p>,
+<!-- ========================================== -->
+<!-- INFORMACIÓN DEL ROL -->
+<!-- ========================================== -->
+
+<div class="mb-6">
+
+  @if (rolResource.isLoading()) {
+
+    <div class="space-y-2">
+      <div class="skeleton h-8 w-64"></div>
+      <div class="skeleton h-4 w-96"></div>
+    </div>
+
+  } @else if (rolResource.value(); as role) {
+
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+      <div>
+
+        <h1 class="text-3xl font-bold">
+          {{ role.name }}
+        </h1>
+
+        <p class="mt-1 text-base-content/70">
+          {{ role.description }}
+        </p>
+
+      </div>
+
+      <div class="stats border border-base-300 shadow-sm">
+
+        <div class="stat px-5 py-3">
+
+          <div class="stat-title">
+            Permisos asignados
+          </div>
+
+          <div class="stat-value text-primary text-2xl">
+            {{ role.permissions.length }}
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ========================================== -->
+<!-- ESTADO DE CARGA -->
+<!-- ========================================== -->
+
+@if (rolResource.isLoading() || permisosGroupResource.isLoading()) {
+
+  <div class="flex min-h-48 items-center justify-center gap-3">
+
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+
+    <span class="text-sm text-base-content/60">
+      Cargando permisos...
+    </span>
+
+  </div>
+
+}
+
+
+<!-- ========================================== -->
+<!-- ERROR -->
+<!-- ========================================== -->
+
+@else if (rolResource.error() || permisosGroupResource.error()) {
+
+  <div class="alert alert-error">
+    <span>
+      No fue posible cargar la información del rol o sus permisos.
+    </span>
+  </div>
+
+  <button
+    type="button"
+    class="btn btn-outline btn-sm mt-3"
+    (click)="rolResource.reload()"
+  >
+    Reintentar
+  </button>
+
+}
+
+
+<!-- ========================================== -->
+<!-- ROL NO ENCONTRADO -->
+<!-- ========================================== -->
+
+@else if (!rolResource.value()) {
+
+  <div class="alert alert-warning">
+    <span>
+      No se encontró el rol solicitado.
+    </span>
+  </div>
+
+}
+
+
+<!-- ========================================== -->
+<!-- LISTADO DE PERMISOS -->
+<!-- ========================================== -->
+
+@else {
+
+  <div class="space-y-4">
+
+    @for (group of groupedPermissions(); track group[0]) {
+
+      <div class="card border border-base-300 bg-base-100 shadow-sm">
+
+        <div class="card-body">
+
+          <!-- CABECERA DEL GRUPO -->
+
+          <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+
+            <h2 class="card-title text-lg">
+              {{ group[0] }}
+            </h2>
+
+            <span class="badge badge-outline">
+              {{ countAssigned(group[1]) }}
+              / {{ group[1].length }} asignados
+            </span>
+
+          </div>
+
+
+          <!-- PERMISOS -->
+
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+
+            @for (permiso of group[1]; track permiso._id) {
+
+              <label
+                class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-base-300 p-4 text-center transition-colors hover:border-primary hover:bg-primary/5"
+                [class.border-primary]="hasPermission(permiso._id)"
+                [class.bg-primary/5]="hasPermission(permiso._id)"
+                [class.opacity-60]="isUpdating()"
+              >
+
+                <input
+                  type="checkbox"
+                  class="checkbox checkbox-primary"
+                  [checked]="hasPermission(permiso._id)"
+                  [disabled]="isUpdating()"
+                  (change)="togglePermission(permiso)"
+                />
+
+                <span class="text-sm font-medium">
+                  {{ permiso.name }}
+                </span>
+
+                <span class="text-xs text-base-content/50">
+                  {{ permiso.method }}
+                </span>
+
+              </label>
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+    @if (groupedPermissions().length === 0) {
+
+      <div class="alert">
+        <span>
+          No existen permisos registrados.
+        </span>
+      </div>
+
+    }
+
+  </div>
+
+}

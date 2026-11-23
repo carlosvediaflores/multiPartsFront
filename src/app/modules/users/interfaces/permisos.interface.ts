@@ -4,12 +4,10 @@ export interface PermisosResponse {
   permissions: Permiso[];
 }
 
-
-export interface Permiso{
-    _id: string;
-    name: string;
-    description: string;
-    method: string;
-    urn: string;
-
+export interface Permiso {
+  _id: string;
+  name: string;
+  description: string;
+  method: string;
+  urn: string;
 }

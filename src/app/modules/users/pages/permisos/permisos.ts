@@ -50,7 +50,7 @@ import { FormErrorLabel } from '../../../../components/form-error-label/form-err
   selector: 'app-permisos',
   imports: [
     Pagination,
-    RouterLink,
+
     ReactiveFormsModule,
     FormErrorLabel,
   ],
