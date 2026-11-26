@@ -717,9 +717,9 @@ export class NewUser {
       };
 
       // Si no se introdujo contraseña, no enviarla.
-      if (!userLike.password?.trim()) {
+      /* if (!userLike.password?.trim()) {
         delete userLike.password;
-      }
+      } */
 
       if (this.isNewUser()) {
 

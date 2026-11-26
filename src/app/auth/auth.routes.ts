@@ -18,11 +18,10 @@ export const authRoutes: Routes = [
         component: RegisterPage,
       },
       {
-        path: '**',
+        path: '',
         redirectTo: 'login',
+        pathMatch: 'full',
       },
     ],
   },
 ];
-
-export default authRoutes;

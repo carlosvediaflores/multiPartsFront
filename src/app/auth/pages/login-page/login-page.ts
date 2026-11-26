@@ -1,62 +1,80 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
+
 import { Router, RouterLink } from '@angular/router';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  Validators,
+} from '@angular/forms';
+
+import { finalize } from 'rxjs';
+
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [ ReactiveFormsModule],
   templateUrl: './login-page.html',
-  styleUrls: ['./login-page.css'],
+  styleUrl: './login-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
-  fb = inject(FormBuilder);
-  hasError = signal(false);
+  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+
+  showPassword = signal(false);
   isPosting = signal(false);
-  router = inject(Router);
+  hasError = signal(false);
+  errorMessage = signal('');
 
-   showPassword = false;
-  isChecked = false;
-   togglePasswordVisibility() {
-    this.showPassword = !this.showPassword;
-  }
-
-  authService = inject(AuthService);
-
-  loginForm = this.fb.group({
+  loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
-  onSubmit() {
-    if (this.loginForm.invalid) {
-      this.hasError.set(true);
-      setTimeout(() => {
-        this.hasError.set(false);
-      }, 2000);
+  togglePasswordVisibility(): void {
+    this.showPassword.update(value => !value);
+  }
+
+  onSubmit(): void {
+    if (this.loginForm.invalid || this.isPosting()) {
+      this.loginForm.markAllAsTouched();
       return;
     }
 
-    const { email = '', password = '' } = this.loginForm.value;
+    this.hasError.set(false);
+    this.errorMessage.set('');
+    this.isPosting.set(true);
 
-    this.authService.login(email!, password!).subscribe((isAuthenticated) => {
-      if (isAuthenticated) {
-        this.router.navigateByUrl('/main');
-        return;
-      }
-      
-      this.hasError.set(true);
-      setTimeout(() => {
-        this.hasError.set(false);
-      }, 2000);
-    });
+    const { email, password } = this.loginForm.getRawValue();
+
+    this.authService
+      .login(email, password)
+      .pipe(finalize(() => this.isPosting.set(false)))
+      .subscribe({
+        next: isAuthenticated => {
+          if (isAuthenticated) {
+            this.router.navigateByUrl('/main');
+            return;
+          }
+
+          this.showError('Correo electrónico o contraseña incorrectos.');
+        },
+        error: () => {
+          this.showError('No fue posible conectar con el servidor.');
+        },
+      });
   }
 
-  // Check Authentication
-
-  // Registro
-
-  // Logout
+  private showError(message: string): void {
+    this.errorMessage.set(message);
+    this.hasError.set(true);
+  }
 }

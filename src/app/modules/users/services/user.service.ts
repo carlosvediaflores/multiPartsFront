@@ -23,7 +23,7 @@ const emptyUser: User = {
   direccion: '',
   telefono: '',
   email: '',
-  password: '',
+ // password: '',
   foto: '',
   genero:'',
   isActive: true,
