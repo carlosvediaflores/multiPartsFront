@@ -1,0 +1,47 @@
+<div class="relative inline-flex shrink-0">
+
+  @if (foto()) {
+    <img
+      [src]="foto()!"
+      alt="Fotografía del usuario"
+      [class]="
+        size() === 'sm'
+          ? 'h-8 w-8'
+          : size() === 'lg'
+            ? 'h-11 w-11'
+            : 'h-9 w-9'
+      "
+      class="rounded-lg object-cover"
+    />
+  } @else {
+    <div
+      [class]="
+        size() === 'sm'
+          ? 'h-8 w-8 text-[10px]'
+          : size() === 'lg'
+            ? 'h-11 w-11 text-sm'
+            : 'h-9 w-9 text-xs'
+      "
+      class="
+        flex items-center justify-center
+        rounded-lg bg-[#004CC8]
+        font-semibold text-white
+      "
+    >
+      {{ initials() }}
+    </div>
+  }
+
+  @if (showStatus()) {
+    <span
+      class="
+        absolute bottom-0 right-0
+        h-2.5 w-2.5 rounded-full
+        border-2 border-(--crm-sidebar)
+        bg-emerald-500
+      "
+      title="Activo"
+    ></span>
+  }
+
+</div>

@@ -61,7 +61,7 @@ export class LoginPage {
       .subscribe({
         next: isAuthenticated => {
           if (isAuthenticated) {
-            this.router.navigateByUrl('/main');
+            this.router.navigateByUrl('/');
             return;
           }
 

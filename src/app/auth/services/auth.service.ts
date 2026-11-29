@@ -1,103 +1,8 @@
-/* import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
 
-import { catchError, map, Observable, of, tap } from 'rxjs';
-import { rxResource } from '@angular/core/rxjs-interop';
-
-import { AuthResponse } from '../interfaces/auth-response.interface';
-import { User } from '../interfaces/user.interface';
-import { environment } from '../../../environments/environment.development';
-
-
-type AuthStatus = 'checking' | 'authenticated' | 'not-authenticated';
-const baseUrl = environment.apiUrl;
-
-@Injectable({ providedIn: 'root' })
-export class AuthService {
-  private _authStatus = signal<AuthStatus>('checking');
-  private _user = signal<User | null>(null);
-  private _token = signal<string | null>(localStorage.getItem('token'));
-
-  private http = inject(HttpClient);
-
-  checkStatusResource = rxResource({
-    stream: () => this.checkStatus(),
-  });
-
-  authStatus = computed<AuthStatus>(() => {
-    if (this._authStatus() === 'checking') return 'checking';
-
-    if (this._user()) {
-      return 'authenticated';
-    }
-
-    return 'not-authenticated';
-  });
-  
-
-  user = computed(() => this._user());
-  token = computed(this._token);
-  isAdmin = computed(() => this._user()?.roles?.some((role) => role.name === 'admin') ?? false);
-
-  login(email: string, password: string): Observable<boolean> {
-    return this.http
-      .post<AuthResponse>(`${baseUrl}/users/login`, {
-        email: email,
-        password: password,
-      })
-      .pipe(
-        map((resp) => this.handleAuthSuccess(resp)),
-        catchError((error: any) => this.handleAuthError(error))
-      );
-  }
-
-  checkStatus(): Observable<boolean> {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      this.logout();
-      return of(false);
-    }
-
-    return this.http
-      .get<any>(`${baseUrl}/users/checkToken`, {
-        // headers: {
-        //   Authorization: `Bearer ${token}`,
-        // },
-      })
-      .pipe(
-        map((resp) => this.handleAuthSuccess(resp)),
-        catchError((error: any) => this.handleAuthError(error))
-      );
-  }
-
-  logout() {
-    this._user.set(null);
-    this._token.set(null);
-    this._authStatus.set('not-authenticated');
-
-    localStorage.removeItem('token');
-  }
-
-  private handleAuthSuccess({ token, user }: AuthResponse) {
-    this._user.set(user);
-    this._authStatus.set('authenticated');
-    this._token.set(token);
-
-    localStorage.setItem('token', token);
-
-    return true;
-  }
-
-  private handleAuthError(error: any) {
-    this.logout();
-    return of(false);
-  }
-}
- */
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { catchError, map, Observable, of } from 'rxjs';
+import { catchError, map, Observable, of, throwError } from 'rxjs';
 
 
 import {
@@ -110,6 +15,11 @@ import { environment } from '../../../environments/environment.development';
 type AuthStatus = 'checking' | 'authenticated' | 'not-authenticated';
 
 const baseUrl = environment.apiUrl;
+
+export interface PermissionRequirement {
+  urn: string;
+  method: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -208,8 +118,72 @@ export class AuthService {
   }
 
   // Manejar errores de autenticación
-  private handleAuthError(error: unknown): Observable<boolean> {
+private handleAuthError(error: unknown): Observable<boolean> {
+
+  if (error instanceof HttpErrorResponse && error.status === 401) {
     this.logout();
     return of(false);
   }
+
+  // Ante otros errores, no cerrar la sesión.
+  this._authStatus.set(
+    this._token() ? 'authenticated' : 'not-authenticated'
+  );
+
+  return throwError(() => error);
+}
+
+  hasAnyRole(allowedRoles: string[]): boolean {
+
+    const user = this.user();
+
+    if (!user || !user.roles?.length) {
+      return false;
+    }
+
+    return user.roles.some(role =>
+      role.isActive &&
+      allowedRoles.includes(role.name)
+    );
+  }
+
+  // Verificar un permiso específico
+  hasPermission(
+    urn: string,
+    method: string,
+  ): boolean {
+    const user = this._user();
+
+    if (!user || !user.isActive || !user.roles?.length) {
+      return false;
+    }
+
+    return user.roles.some(role =>
+      role.isActive &&
+      role.permissions?.some(permission =>
+        permission.isActive &&
+        permission.urn === urn &&
+        permission.method.toUpperCase() === method.toUpperCase()
+      )
+    );
+  }
+
+  // Verificar si tiene al menos uno de los permisos
+  hasAnyPermission(
+    permissions: PermissionRequirement[],
+  ): boolean {
+    return permissions.some(permission =>
+      this.hasPermission(permission.urn, permission.method)
+    );
+  }
+
+  // Verificar si tiene todos los permisos
+  hasAllPermissions(
+    permissions: PermissionRequirement[],
+  ): boolean {
+    return permissions.every(permission =>
+      this.hasPermission(permission.urn, permission.method)
+    );
+  }
+
 }

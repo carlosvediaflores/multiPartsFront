@@ -38,6 +38,7 @@ import {
 
 import { UserService } from '../../services/user.service';
 import { Pagination } from '../../../../shared/components/pagination/pagination';
+import { HasPermissionDirective } from '../../../../auth/directives/has-permission.directive';
 
 type UserFilters = Record<string, string | boolean | undefined>;
 
@@ -55,6 +56,7 @@ interface UsersResponse {
     ReactiveFormsModule,
     RouterLink,
     Pagination,
+    HasPermissionDirective,
   ],
   templateUrl: './users-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

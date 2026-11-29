@@ -2,9 +2,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
+
+import { HttpErrorResponse } from '@angular/common/http';
 
 import {
   FormBuilder,
@@ -12,11 +15,7 @@ import {
   Validators,
 } from '@angular/forms';
 
-import {
-  ActivatedRoute,
-  Router,
-  RouterLink,
-} from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import {
   rxResource,
@@ -31,16 +30,12 @@ import {
   distinctUntilChanged,
   firstValueFrom,
   map,
-  merge,
   switchMap,
 } from 'rxjs';
 
-
 import {
   Permiso,
-  PermisosResponse,
 } from '../../interfaces/permisos.interface';
-
 
 import { PermisosService } from '../../services/permisos.service';
 import { Pagination } from '../../../../shared/components/pagination/pagination';
@@ -49,9 +44,8 @@ import { FormErrorLabel } from '../../../../components/form-error-label/form-err
 @Component({
   selector: 'app-permisos',
   imports: [
-    Pagination,
-
     ReactiveFormsModule,
+    Pagination,
     FormErrorLabel,
   ],
   templateUrl: './permisos.html',
@@ -59,13 +53,26 @@ import { FormErrorLabel } from '../../../../components/form-error-label/form-err
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Permisos {
-  private permisosService = inject(PermisosService);
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private fb = inject(FormBuilder);
+
+  private readonly permisosService = inject(PermisosService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly fb = inject(FormBuilder);
 
   // ==========================================
-  // ESTADO DEL LISTADO
+  // ESTADO DE NOTIFICACIONES
+  // ==========================================
+
+  isPosting = signal(false);
+
+  wasSaved = signal(false);
+  successMessage = signal('');
+
+  wasError = signal(false);
+  errorMessage = signal('');
+
+  // ==========================================
+  // PAGINACIÓN
   // ==========================================
 
   permisosPerPage = signal(10);
@@ -80,18 +87,18 @@ export class Permisos {
     },
   );
 
-  private currentPage$ = toObservable(this.currentPage);
-  private permisosPerPage$ = toObservable(this.permisosPerPage);
+  private readonly currentPage$ = toObservable(this.currentPage);
+  private readonly permisosPerPage$ = toObservable(this.permisosPerPage);
+
+  // ==========================================
+  // BÚSQUEDA
+  // ==========================================
 
   busquedaAvanzada = signal(false);
 
   filtrosAplicados = signal<Record<string, string>>({});
 
-  private filtrosAplicados$ = toObservable(this.filtrosAplicados);
-
-  // ==========================================
-  // FORMULARIO DE BÚSQUEDA
-  // ==========================================
+  private readonly filtrosAplicados$ = toObservable(this.filtrosAplicados);
 
   searchForm = this.fb.nonNullable.group({
     name: [''],
@@ -122,18 +129,30 @@ export class Permisos {
   });
 
   // ==========================================
-  // MODAL CREAR / EDITAR
+  // DATOS DERIVADOS
+  // ==========================================
+
+  totalPermisos = computed(
+    () => this.permisosResource.value()?.total ?? 0,
+  );
+
+  totalPages = computed(
+    () => this.permisosResource.value()?.pages ?? 1,
+  );
+
+  permisosActuales = computed(
+    () => this.permisosResource.value()?.permissions ?? [],
+  );
+
+  // ==========================================
+  // FORMULARIO CREAR / EDITAR
   // ==========================================
 
   selectedPermisoId = signal('new');
 
-  isPosting = signal(false);
-  wasSaved = signal(false);
-  successMessage = signal('');
-
   permisoForm = this.fb.nonNullable.group({
-    name: ['', Validators.required],
-    description: ['', Validators.required],
+    name: ['', [Validators.required, Validators.minLength(2)]],
+    description: [''],
     method: ['', Validators.required],
     urn: ['', Validators.required],
   });
@@ -143,8 +162,8 @@ export class Permisos {
   // ==========================================
 
   constructor() {
-    // Búsqueda automática únicamente por nombre.
-    // Los filtros avanzados no generan peticiones al escribir.
+
+    // Búsqueda automática por nombre.
 
     this.searchForm.controls.name.valueChanges
       .pipe(
@@ -156,10 +175,13 @@ export class Permisos {
         takeUntilDestroyed(),
       )
       .subscribe(filtros => {
+
         if (!this.busquedaAvanzada()) {
           this.aplicarFiltros(filtros);
         }
+
       });
+
   }
 
   // ==========================================
@@ -167,6 +189,7 @@ export class Permisos {
   // ==========================================
 
   private obtenerFiltrosBasicos(): Record<string, string> {
+
     const name = this.searchForm.controls.name.value.trim();
 
     const filtros: Record<string, string> = {};
@@ -176,25 +199,31 @@ export class Permisos {
     }
 
     return filtros;
+
   }
 
   private obtenerTodosLosFiltros(): Record<string, string> {
+
     const valores = this.searchForm.getRawValue();
 
     const filtros: Record<string, string> = {};
 
     Object.entries(valores).forEach(([key, value]) => {
+
       const valor = value.trim();
 
       if (valor) {
         filtros[key] = valor;
       }
+
     });
 
     return filtros;
+
   }
 
   private aplicarFiltros(filtros: Record<string, string>): void {
+
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
@@ -202,15 +231,25 @@ export class Permisos {
       },
       queryParamsHandling: 'merge',
     }).then(() => {
+
       this.filtrosAplicados.set(filtros);
+
     });
+
   }
 
   buscarPermisos(): void {
-    this.aplicarFiltros(this.obtenerTodosLosFiltros());
+
+    this.aplicarFiltros(
+      this.busquedaAvanzada()
+        ? this.obtenerTodosLosFiltros()
+        : this.obtenerFiltrosBasicos(),
+    );
+
   }
 
   limpiarBusqueda(): void {
+
     this.searchForm.reset({
       name: '',
       description: '',
@@ -227,18 +266,21 @@ export class Permisos {
       },
       queryParamsHandling: 'merge',
     }).then(() => {
+
       this.filtrosAplicados.set({});
+
     });
+
   }
 
   toggleBusquedaAvanzada(): void {
+
     this.busquedaAvanzada.update(value => !value);
 
-    // Al cerrar la búsqueda avanzada, se conservan únicamente
-    // los filtros básicos y se aplican automáticamente.
     if (!this.busquedaAvanzada()) {
       this.aplicarFiltros(this.obtenerFiltrosBasicos());
     }
+
   }
 
   // ==========================================
@@ -246,6 +288,7 @@ export class Permisos {
   // ==========================================
 
   cambiarCantidadPorPagina(event: Event): void {
+
     const select = event.target as HTMLSelectElement;
     const limit = Number(select.value);
 
@@ -256,15 +299,21 @@ export class Permisos {
       },
       queryParamsHandling: 'merge',
     }).then(() => {
+
       this.permisosPerPage.set(limit);
+
     });
+
   }
 
   // ==========================================
-  // MODAL: NUEVO PERMISO
+  // MODAL NUEVO
   // ==========================================
 
   openNewModal(): void {
+
+    this.limpiarNotificaciones();
+
     this.selectedPermisoId.set('new');
 
     this.permisoForm.reset({
@@ -279,18 +328,22 @@ export class Permisos {
     ) as HTMLDialogElement | null;
 
     modal?.showModal();
+
   }
 
   // ==========================================
-  // MODAL: EDITAR PERMISO
+  // MODAL EDITAR
   // ==========================================
 
   openEditModal(permiso: Permiso): void {
+
+    this.limpiarNotificaciones();
+
     this.selectedPermisoId.set(permiso._id);
 
     this.permisoForm.reset({
       name: permiso.name,
-      description: permiso.description,
+      description: permiso.description ?? '',
       method: permiso.method,
       urn: permiso.urn,
     });
@@ -300,6 +353,17 @@ export class Permisos {
     ) as HTMLDialogElement | null;
 
     modal?.showModal();
+
+  }
+
+  closeModal(): void {
+
+    const modal = document.getElementById(
+      'permiso_modal',
+    ) as HTMLDialogElement | null;
+
+    modal?.close();
+
   }
 
   // ==========================================
@@ -307,44 +371,50 @@ export class Permisos {
   // ==========================================
 
   async onSubmit(): Promise<void> {
+
     if (this.permisoForm.invalid || this.isPosting()) {
+
       this.permisoForm.markAllAsTouched();
+
       return;
+
     }
 
     this.isPosting.set(true);
+    this.limpiarNotificaciones();
 
     try {
+
       const permisoLike = this.permisoForm.getRawValue();
 
       const esNuevo = this.selectedPermisoId() === 'new';
 
       if (esNuevo) {
+
         await firstValueFrom(
           this.permisosService.createPermiso(permisoLike),
         );
+
       } else {
+
         await firstValueFrom(
           this.permisosService.updatePermiso(
             this.selectedPermisoId(),
             permisoLike,
           ),
         );
+
       }
 
       this.successMessage.set(
         esNuevo
-          ? 'Permiso creado correctamente'
-          : 'Permiso actualizado correctamente',
+          ? 'Permiso creado correctamente.'
+          : 'Permiso actualizado correctamente.',
       );
 
       this.wasSaved.set(true);
 
-      const modal = document.getElementById(
-        'permiso_modal',
-      ) as HTMLDialogElement | null;
-
-      modal?.close();
+      this.closeModal();
 
       this.permisoForm.reset({
         name: '',
@@ -357,11 +427,111 @@ export class Permisos {
 
       setTimeout(() => {
         this.wasSaved.set(false);
-      }, 3000);
+      }, 4000);
+
+    } catch (error: unknown) {
+
+      console.error('Error al guardar permiso:', error);
+
+      this.errorMessage.set(
+        this.obtenerMensajeError(error),
+      );
+
+      this.wasError.set(true);
+
+      // No cerrar el modal: el usuario puede corregir o revisar.
 
     } finally {
+
       this.isPosting.set(false);
+
     }
+
+  }
+
+  // ==========================================
+  // OBTENER MENSAJE DEL BACKEND
+  // ==========================================
+
+  private obtenerMensajeError(error: unknown): string {
+
+    if (error instanceof HttpErrorResponse) {
+
+      const respuesta = error.error;
+
+      // Cuando el backend devuelve texto directamente.
+      if (typeof respuesta === 'string' && respuesta.trim()) {
+        return respuesta;
+      }
+
+      // Respuesta estándar de NestJS.
+      const mensaje = respuesta?.message;
+
+      if (Array.isArray(mensaje)) {
+        return mensaje.join('\n');
+      }
+
+      if (typeof mensaje === 'string' && mensaje.trim()) {
+        return mensaje;
+      }
+
+      switch (error.status) {
+
+        case 0:
+          return 'No se pudo conectar con el servidor. Verifica tu conexión.';
+
+        case 400:
+          return 'Los datos enviados no son válidos.';
+
+        case 401:
+          return 'Tu sesión ha expirado. Inicia sesión nuevamente.';
+
+        case 403:
+          return 'No tienes los permisos necesarios para realizar esta operación. Contáctate con el administrador del sistema.';
+
+        case 404:
+          return 'No se encontró el registro solicitado.';
+
+        case 409:
+          return 'El registro ya existe o genera un conflicto.';
+
+        case 500:
+          return 'Ocurrió un error interno en el servidor.';
+
+        default:
+          return `Error HTTP ${error.status}: No se pudo procesar la solicitud.`;
+
+      }
+
+    }
+
+    if (error instanceof Error && error.message) {
+      return error.message;
+    }
+
+    return 'No se pudo completar la operación. Intenta nuevamente.';
+
+  }
+
+  // ==========================================
+  // NOTIFICACIONES
+  // ==========================================
+
+  private limpiarNotificaciones(): void {
+
+    this.wasSaved.set(false);
+    this.wasError.set(false);
+
+    this.successMessage.set('');
+    this.errorMessage.set('');
+
+  }
+
+  cerrarError(): void {
+
+    this.wasError.set(false);
+    this.errorMessage.set('');
+
   }
 
   // ==========================================
@@ -369,16 +539,23 @@ export class Permisos {
   // ==========================================
 
   getFieldError(fieldName: string): string | null {
+
     const control = this.permisoForm.get(fieldName);
 
-    if (!control?.touched) {
+    if (!control || !control.touched) {
       return null;
     }
 
     if (control.hasError('required')) {
-      return 'Campo requerido';
+      return 'Campo requerido.';
+    }
+
+    if (control.hasError('minlength')) {
+      return 'Debe contener al menos 2 caracteres.';
     }
 
     return null;
+
   }
+
 }

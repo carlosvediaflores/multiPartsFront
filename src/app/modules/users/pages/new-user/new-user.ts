@@ -693,71 +693,94 @@ export class NewUser {
   // GUARDAR USUARIO
   // =========================================
 
-  async onSubmit(): Promise<void> {
+  
+async onSubmit(): Promise<void> {
 
-    this.errorMessage.set('');
+  this.errorMessage.set('');
+  this.userForm.markAllAsTouched();
 
-    this.userForm.markAllAsTouched();
+  if (this.userForm.invalid || this.isPosting()) {
+    return;
+  }
 
-    if (this.userForm.invalid || this.isPosting()) {
-      return;
+  this.isPosting.set(true);
+
+  try {
+
+    const formValue = this.userForm.getRawValue();
+
+    // Convertir los objetos Role en IDs de MongoDB.
+    const roleIds = formValue.roles
+      .map(role => this.getRoleId(role))
+      .filter((id): id is string => !!id);
+
+    // Preparar el objeto que recibirá el backend.
+    const userData: any = {
+      nombre: formValue.nombre.trim(),
+      apellidos: formValue.apellidos.trim(),
+      email: formValue.email.trim().toLowerCase(),
+      ci: formValue.ci.trim(),
+      telefono: formValue.telefono.trim(),
+      direccion: formValue.direccion.trim(),
+      genero: formValue.genero,
+      isActive: formValue.isActive,
+      roles: roleIds,
+    };
+
+    // Convertir fecha a formato ISO.
+    if (formValue.fechaNac) {
+      userData.fechaNac = new Date(
+        `${formValue.fechaNac}T00:00:00`,
+      ).toISOString();
     }
 
-    this.isPosting.set(true);
+    // Enviar contraseña solamente cuando tenga contenido.
+    if (formValue.password.trim()) {
+      userData.password = formValue.password.trim();
+    }
 
-    try {
+    if (this.isNewUser()) {
 
-      const formValue = this.userForm.getRawValue();
-
-      const userLike: Partial<User> = {
-        ...formValue,
-
-        // Convertir string a Date
-        fechaNac: new Date(`${formValue.fechaNac}T00:00:00`),
-      };
-
-      // Si no se introdujo contraseña, no enviarla.
-      /* if (!userLike.password?.trim()) {
-        delete userLike.password;
-      } */
-
-      if (this.isNewUser()) {
-
-        // CREAR USUARIO
-        await firstValueFrom(
-          this.userService.createUser(userLike),
-        );
-
-      } else {
-
-        // ACTUALIZAR USUARIO
-        const id = this.userId();
-
-        await firstValueFrom(
-          this.userService.updateUser(id, userLike),
-        );
-
-      }
-
-      this.wasSaved.set(true);
-
-      await this.router.navigate(['/users']);
-
-    } catch (error: any) {
-
-      console.error('Error al guardar usuario:', error);
-
-      this.errorMessage.set(
-        error?.error?.message ??
-        'No se pudo guardar la información del usuario.',
+      // CREAR USUARIO
+      await firstValueFrom(
+        this.userService.createUser(userData),
       );
 
-    } finally {
+    } else {
 
-      this.isPosting.set(false);
+      // ACTUALIZAR USUARIO
+      const id = this.userId();
+
+      await firstValueFrom(
+        this.userService.updateUser(id, userData),
+      );
 
     }
 
+    this.wasSaved.set(true);
+
+    await this.router.navigate(['/users']);
+
+  } catch (error: any) {
+
+    console.error('Error al guardar usuario:', error);
+
+    const backendMessage = error?.error?.message;
+
+    this.errorMessage.set(
+      Array.isArray(backendMessage)
+        ? backendMessage.join(', ')
+        : backendMessage ||
+          'No se pudo guardar la información del usuario.',
+    );
+
+  } finally {
+
+    this.isPosting.set(false);
+
   }
+
+}
+
 
 }

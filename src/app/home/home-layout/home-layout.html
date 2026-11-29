@@ -195,65 +195,76 @@
 
       </a>
 
-
       <p class="section-title">GESTIÓN</p>
 
-      <!-- USUARIOS -->
-      <button type="button" class="sidebar-menu-item w-full" (click)="toggleClientes()">
+      <!-- =================================
+     ADMINISTRACIÓN DE USUARIOS
+================================== -->
 
-        <!-- Heroicon: Users -->
+      @if (
+      authService.hasPermission('/api/users', 'GET') ||
+      authService.hasPermission('/api/users', 'POST') ||
+      authService.hasPermission('/api/roles', 'GET') ||
+      authService.hasPermission('/api/permissions', 'GET')
+      ) {
+
+      <button type="button" class="sidebar-menu-item w-full" (click)="toggleUsuarios()">
+
+        <!-- Icono Usuarios -->
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
           class="h-4 w-4 transition-transform">
           <path stroke-linecap="round" stroke-linejoin="round"
             d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
         </svg>
 
-
-
         <span>Usuarios</span>
 
-        <span class="ml-auto badge badge-sm badge-ghost">
-          428
-        </span>
-
-        <!-- Heroicon: Chevron right -->
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform" [class.rotate-90]="clientesOpen()"
-          fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+        <svg xmlns="http://www.w3.org/2000/svg" class="ml-auto h-4 w-4 transition-transform"
+          [class.rotate-90]="usuariosOpen()" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
           <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
         </svg>
 
       </button>
 
-      @if (clientesOpen()) {
+      @if (usuariosOpen()) {
+
       <div class="sidebar-submenu">
 
-        <a routerLink="/users" routerLinkActive="active" class="sidebar-submenu-item" (click)="closeSidebar()">
+        <!-- LISTAR USUARIOS -->
+        <a routerLink="/users" routerLinkActive="active" class="sidebar-submenu-item"
+          *hasPermission="{ urn: '/api/users', method: 'GET' }" (click)="closeSidebar()">
           Todos los usuarios
         </a>
 
+        <!-- CREAR USUARIO -->
         <a routerLink="/users/new" routerLinkActive="active" class="sidebar-submenu-item"
-          (click)="closeSidebar()">
+          *hasPermission="{ urn: '/api/users', method: 'POST' }" (click)="closeSidebar()">
           Nuevos usuarios
         </a>
 
+        <!-- LISTAR ROLES -->
         <a routerLink="/roles" routerLinkActive="active" class="sidebar-submenu-item"
-          (click)="closeSidebar()">
+          *hasPermission="{ urn: '/api/roles', method: 'GET' }" (click)="closeSidebar()">
           Roles
         </a>
 
+        <!-- LISTAR PERMISOS -->
         <a routerLink="/permisos" routerLinkActive="active" class="sidebar-submenu-item"
-          (click)="closeSidebar()">
+          *hasPermission="{ urn: '/api/permisos', method: 'GET' }" (click)="closeSidebar()">
           Permisos
         </a>
 
       </div>
       }
+      }
 
 
-      <!-- CLIENTES -->
+      <!-- =================================
+     CLIENTES
+================================== -->
+
       <button type="button" class="sidebar-menu-item w-full" (click)="toggleClientes()">
 
-        <!-- Heroicon: Users -->
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24"
           stroke="currentColor" stroke-width="1.6">
           <path stroke-linecap="round" stroke-linejoin="round"
@@ -266,7 +277,6 @@
           428
         </span>
 
-        <!-- Heroicon: Chevron right -->
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform" [class.rotate-90]="clientesOpen()"
           fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
           <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
@@ -275,6 +285,7 @@
       </button>
 
       @if (clientesOpen()) {
+
       <div class="sidebar-submenu">
 
         <a routerLink="/admin/clientes" routerLinkActive="active" class="sidebar-submenu-item" (click)="closeSidebar()">
@@ -470,78 +481,52 @@
          USER PROFILE + THEME
     ================================== -->
 
+    <!-- PERFIL + ACCIONES -->
     <div class="
-      shrink-0 border-t border-(--crm-border)
-      bg-(--crm-sidebar) px-3 py-3
-    ">
+  shrink-0 border-t border-(--crm-border)
+  bg-(--crm-sidebar) px-3 py-3
+">
 
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
 
-        <div class="flex min-w-0 items-center gap-2.5">
-
-          <div class="relative shrink-0">
-
-            <div class="
-              flex h-9 w-9 items-center justify-center
-              rounded-lg bg-[#004CC8]
-              text-xs font-semibold text-white
-            ">
-              CVF
-            </div>
-
-            <span class="
-              absolute bottom-0 right-0
-              h-2.5 w-2.5 rounded-full
-              border-2 border-(--crm-sidebar)
-              bg-emerald-500
-            "></span>
-
-          </div>
-
-          <div class="min-w-0">
-
-            <p class="truncate text-xs font-semibold text-(--crm-text-active)">
-              SOLTEC VEDIA
-            </p>
-
-            <p class="truncate text-[10px] text-(--crm-text-muted)">
-              Administrador
-            </p>
-
-          </div>
-
+        <!-- PERFIL -->
+        <div class="min-w-0 flex-1">
+          <app-user-profile variant="sidebar" />
         </div>
 
-
-        <!-- THEME SWITCH -->
+        <!-- CAMBIAR TEMA -->
         <button type="button" class="theme-switch" [attr.aria-label]="themeService.theme() === 'dark'
-            ? 'Cambiar a tema claro'
-            : 'Cambiar a tema oscuro'" (click)="toggleTheme()">
-
+        ? 'Cambiar a tema claro'
+        : 'Cambiar a tema oscuro'" (click)="toggleTheme()">
           @if (themeService.theme() === 'dark') {
-
-          <!-- Moon -->
+          <!-- SVG luna -->
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
             stroke-width="1.7">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 0 1 11.21 3 7 7 0 1 0 21 12.79Z" />
           </svg>
-
           } @else {
-
-          <!-- Sun -->
+          <!-- SVG sol -->
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
             stroke-width="1.7">
             <circle cx="12" cy="12" r="4" />
             <path stroke-linecap="round"
               d="M12 2v2m0 16v2m10-8h-2M4 12H2m17.07-7.07-1.42 1.42M6.35 17.65l-1.42 1.42m12.14 0-1.42-1.42M6.35 6.35 4.93 4.93" />
           </svg>
-
           }
+        </button>
 
+        <!-- CERRAR SESIÓN -->
+        <button type="button" class="theme-switch text-error" aria-label="Cerrar sesión" title="Cerrar sesión"
+          (click)="logout()">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="1.7">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6A2.25 2.25 0 0 0 5.25 5.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 15l3-3m0 0-3-3m3 3H9" />
+          </svg>
         </button>
 
       </div>
-
     </div>
 
   </aside>

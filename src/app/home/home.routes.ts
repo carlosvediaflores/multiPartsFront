@@ -10,12 +10,19 @@ import { Permisos } from '../modules/users/pages/permisos/permisos';
 import { Roles } from '../modules/users/pages/roles/roles';
 import { RolDetail } from '../modules/users/pages/rol-detail/rol-detail';
 
-export const homeRoutes: Routes = [
+import { AuthenticatedGuard } from '../auth/guards/authenticated.guard';
+import { PermissionGuard } from '../auth/guards/permission.guard';
 
+export const homeRoutes: Routes = [
   {
     path: '',
     component: HomeLayout,
+    canMatch: [AuthenticatedGuard],
     children: [
+
+      // ======================================
+      // DASHBOARD
+      // ======================================
 
       {
         path: '',
@@ -29,16 +36,35 @@ export const homeRoutes: Routes = [
       {
         path: 'users',
         component: UsersList,
+        canMatch: [PermissionGuard],
+        data: {
+          permissions: [
+            { urn: '/api/users', method: 'GET' },
+          ],
+        },
       },
 
       {
         path: 'users/new',
         component: NewUser,
+        canMatch: [PermissionGuard],
+        data: {
+          permissions: [
+            { urn: '/api/users', method: 'POST' },
+          ],
+        },
       },
 
       {
         path: 'users/:id',
         component: NewUser,
+        canMatch: [PermissionGuard],
+        data: {
+          permissions: [
+            { urn: '/api/users/:id', method: 'GET' },
+            { urn: '/api/users/:id', method: 'PATCH' },
+          ],
+        },
       },
 
       // ======================================
@@ -48,6 +74,12 @@ export const homeRoutes: Routes = [
       {
         path: 'permisos',
         component: Permisos,
+        canMatch: [PermissionGuard],
+        data: {
+          permissions: [
+            { urn: '/api/permisos', method: 'GET' },
+          ],
+        },
       },
 
       // ======================================
@@ -57,11 +89,24 @@ export const homeRoutes: Routes = [
       {
         path: 'roles',
         component: Roles,
+        canMatch: [PermissionGuard],
+        data: {
+          permissions: [
+            { urn: '/api/roles', method: 'GET' },
+          ],
+        },
       },
 
       {
         path: 'roles/:id',
         component: RolDetail,
+        canMatch: [PermissionGuard],
+        data: {
+          permissions: [
+            { urn: '/api/roles/:id', method: 'GET' },
+            { urn: '/api/roles/:id', method: 'PATCH' },
+          ],
+        },
       },
 
     ],
@@ -71,7 +116,6 @@ export const homeRoutes: Routes = [
     path: '**',
     redirectTo: '',
   },
-
 ];
 
 export default homeRoutes;

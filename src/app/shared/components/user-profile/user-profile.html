@@ -1,0 +1,22 @@
+<div
+  class="flex min-w-0 items-center"
+  [class.gap-2.5]="variant() === 'sidebar'"
+  [class.gap-2]="variant() === 'header'"
+>
+  <app-user-avatar
+    [foto]="foto()"
+    [initials]="initials()"
+    [size]="variant() === 'header' ? 'sm' : 'md'"
+    [showStatus]="variant() === 'sidebar'"
+  />
+
+  <div class="min-w-0">
+    <p class="truncate text-xs font-semibold text-(--crm-text-active)">
+      {{ fullName() }}
+    </p>
+
+    <p class="truncate text-[10px] text-(--crm-text-muted)">
+      {{ role() }}
+    </p>
+  </div>
+</div>
