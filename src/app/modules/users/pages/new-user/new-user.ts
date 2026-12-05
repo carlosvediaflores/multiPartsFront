@@ -385,7 +385,6 @@ import { JsonPipe } from '@angular/common';
     ReactiveFormsModule,
     FormErrorLabel,
     RouterLink,
-    JsonPipe,
   ],
   templateUrl: './new-user.html',
   styleUrl: './new-user.css',

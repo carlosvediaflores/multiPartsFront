@@ -19,7 +19,7 @@ import { UserProfile } from '../../shared/components/user-profile/user-profile';
 })
 export class HomeLayout {
   readonly router = inject(Router);
-  
+
   readonly themeService = inject(ThemeService);
   readonly authService = inject(AuthService);
 
@@ -70,8 +70,17 @@ export class HomeLayout {
     }
   }
 
-logout(): void {
-  this.authService.logout();
-  this.router.navigateByUrl('/auth/login');
-}
+  logout(): void {
+    this.authService.logout().subscribe({
+      next: () => {
+        this.router.navigateByUrl('/auth/login');
+      },
+      error: (error) => {
+        console.error('Error al cerrar la sesión:', error);
+
+        // El AuthService limpia el estado local mediante finalize().
+        this.router.navigateByUrl('/auth/login');
+      },
+    });
+  }
 }
