@@ -1,0 +1,1085 @@
+<div class="min-h-screen w-full bg-(--crm-bg) text-(--crm-text) transition-colors duration-300">
+
+  <main class="min-h-screen p-2 pt-2 md:p-6 lg:p-8">
+
+    <div class="mx-auto max-w-7xl space-y-6">
+
+      <!-- ENCABEZADO -->
+
+      <section class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+        <div>
+          <h1 class="text-2xl font-bold text-(--crm-text-active)">
+            Gestión de Productos
+          </h1>
+
+          <p class="mt-1 text-sm text-(--crm-text-muted)">
+            Administra productos, precios, existencias e inventario.
+          </p>
+        </div>
+
+        <button routerLink="/productos/new" type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+          *hasPermission="{ urn: '/api/products', method: 'POST' }">
+
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5">
+            <path d="M12 5v14m-7-7h14" />
+          </svg>
+
+          Nuevo producto
+
+        </button>
+
+      </section>
+
+      <!-- ESTADÍSTICAS -->
+
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <!-- TOTAL -->
+
+        <div class="rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-5">
+
+          <div class="flex items-center justify-between">
+
+            <span class="text-sm text-(--crm-text-muted)">
+              Total productos
+            </span>
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="1.7" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M20 7.5 12 12m0 0L4 7.5M12 12v9m8-13.5L12 3 4 7.5m16 0v9L12 21l-8-4.5v-9" />
+              </svg>
+            </div>
+
+          </div>
+
+          <p class="mt-3 text-3xl font-bold text-(--crm-text-active)">
+            {{ productsResource.value()?.total ?? 0 }}
+          </p>
+
+          <p class="mt-1 text-xs text-(--crm-text-muted)">
+            Productos registrados
+          </p>
+
+        </div>
+
+        <!-- ACTIVOS -->
+
+        <div class="rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-5">
+
+          <div class="flex items-center justify-between">
+
+            <span class="text-sm text-(--crm-text-muted)">
+              Productos activos
+            </span>
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/10 text-green-400">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="1.7" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="m9 12 2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+            </div>
+
+          </div>
+
+          <p class="mt-3 text-3xl font-bold text-green-500">
+            {{ productsResource.value()?.activeCount ?? 0 }}
+          </p>
+
+          <p class="mt-1 text-xs text-(--crm-text-muted)">
+            Disponibles en el sistema
+          </p>
+
+        </div>
+
+        <!-- INACTIVOS -->
+
+        <div class="rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-5">
+
+          <div class="flex items-center justify-between">
+
+            <span class="text-sm text-(--crm-text-muted)">
+              Productos inactivos
+            </span>
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="1.7" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="m18 6-12 12M6 6l12 12M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+            </div>
+
+          </div>
+
+          <p class="mt-3 text-3xl font-bold text-orange-500">
+            {{ productsResource.value()?.inactiveCount ?? 0 }}
+          </p>
+
+          <p class="mt-1 text-xs text-(--crm-text-muted)">
+            Productos deshabilitados
+          </p>
+
+        </div>
+
+        <!-- POR PÁGINA -->
+
+        <div class="rounded-xl border border-(--crm-border) bg-(--crm-sidebar) p-5">
+
+          <div class="flex items-center justify-between">
+
+            <span class="text-sm text-(--crm-text-muted)">
+              Registros por página
+            </span>
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="1.7" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+              </svg>
+            </div>
+
+          </div>
+
+          <p class="mt-3 text-3xl font-bold text-(--crm-text-active)">
+            {{ productsPerPage() }}
+          </p>
+
+          <p class="mt-1 text-xs text-(--crm-text-muted)">
+            Productos por consulta
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- LISTADO -->
+      <section class="overflow-hidden rounded-xl border border-(--crm-border) bg-(--crm-sidebar)">
+
+        <!-- BÚSQUEDA -->
+
+        <div class="border-b border-(--crm-border) p-5">
+
+          <form [formGroup]="searchForm" (ngSubmit)="buscarProductos()">
+
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+
+              <div>
+                <h2 class="font-semibold text-(--crm-text-active)">
+                  Listado de productos
+                </h2>
+
+                <p class="mt-1 text-sm text-(--crm-text-muted)">
+                  Consulta y administra los productos registrados.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+
+                <!-- ESTADO -->
+
+                <label class="floating-label">
+
+                  <select class="select select-bordered select-sm" formControlName="isActive">
+
+                    <option value="">Todos</option>
+                    <option value="true">Activos</option>
+                    <option value="false">Inactivos</option>
+
+                  </select>
+
+                  <span>Estado</span>
+
+                </label>
+
+                <!-- BÚSQUEDA GENERAL -->
+
+                <input type="search" placeholder="Buscar producto..."
+                  class="input input-bordered input-sm w-full sm:w-52" formControlName="termino" />
+
+
+
+                <!-- CATEGORÍA -->
+                <label class="floating-label">
+                  <select class="select select-bordered select-sm" formControlName="category">
+
+                    <option value="">Todas las categorías</option>
+
+                    @for (item of categorias(); track item._id) {
+                    <option [value]="item._id">
+                      {{ item.name }}
+                    </option>
+                    }
+
+                  </select>
+                  <span>Categoría</span>
+                </label>
+
+
+                <!-- MARCA -->
+                <label class="floating-label">
+                  <select class="select select-bordered select-sm" formControlName="marca">
+
+                    <option value="">Todas las marcas</option>
+
+                    @for (item of marcas(); track item._id) {
+                    <option [value]="item._id">
+                      {{ item.name }}
+                    </option>
+                    }
+
+                  </select>
+                  <span>Marca</span>
+                </label>
+
+
+
+
+                <!-- BÚSQUEDA AVANZADA -->
+
+                <button type="button" class="btn btn-xs p-1" [class.btn-primary]="busquedaAvanzada()"
+                  [class.btn-outline]="!busquedaAvanzada()" (click)="toggleBusquedaAvanzada()">
+
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="1.8" class="size-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18M6 12h12m-9 7h6" />
+                  </svg>
+
+                  {{ busquedaAvanzada() ? 'Básica' : 'Avanzada' }}
+
+                </button>
+
+                @if (busquedaAvanzada()) {
+
+                <button type="submit" class="btn btn-primary btn-sm" [disabled]="productsResource.isLoading()">
+
+                  @if (productsResource.isLoading()) {
+                  <span class="loading loading-spinner loading-xs"></span>
+                  } @else {
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="2" class="size-4">
+                    <circle cx="11" cy="11" r="7" />
+                    <path stroke-linecap="round" d="m16 16 4 4" />
+                  </svg>
+                  }
+
+                  Buscar
+
+                </button>
+
+                }
+
+                <!-- LIMPIAR -->
+
+                <button type="button" class="btn btn-ghost btn-sm" (click)="limpiarBusqueda()">
+
+                  Limpiar
+
+                </button>
+
+              </div>
+
+            </div>
+
+            <!-- FILTROS AVANZADOS -->
+
+            @if (busquedaAvanzada()) {
+
+            <div class="mt-5 rounded-lg border border-(--crm-border) bg-(--crm-bg) p-4">
+
+              <div class="mb-4 flex items-center justify-between">
+
+                <h3 class="text-sm font-semibold text-(--crm-text-active)">
+                  Filtros de búsqueda avanzada
+                </h3>
+
+                <span class="badge badge-info badge-outline">
+                  Filtros adicionales
+                </span>
+
+              </div>
+
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+                <!-- NOMBRE -->
+
+                <label class="floating-label">
+                  <input type="text" class="input input-bordered w-full" placeholder="Nombre"
+                    formControlName="nombre" />
+                  <span>Nombre</span>
+                </label>
+
+                <!-- DESCRIPCIÓN -->
+
+                <label class="floating-label">
+                  <input type="text" class="input input-bordered w-full" placeholder="Descripción"
+                    formControlName="descripcion" />
+                  <span>Descripción</span>
+                </label>
+
+                <!-- CÓDIGO -->
+
+                <label class="floating-label">
+                  <input type="text" class="input input-bordered w-full" placeholder="Código"
+                    formControlName="codigo" />
+                  <span>Código</span>
+                </label>
+
+                <!-- SLUG -->
+
+                <label class="floating-label">
+                  <input type="text" class="input input-bordered w-full" placeholder="Slug" formControlName="slug" />
+                  <span>Slug</span>
+                </label>
+
+                <!-- UBICACIÓN -->
+
+                <label class="floating-label">
+                  <input type="text" class="input input-bordered w-full" placeholder="Ubicación"
+                    formControlName="ubicacion" />
+                  <span>Ubicación</span>
+                </label>
+
+                <!-- UNIDAD DE MEDIDA -->
+                <label class="floating-label">
+                  <select class="select select-bordered select-sm" formControlName="unidadMedida">
+
+                    <option value="">Todas las unidades</option>
+
+                    @for (item of unidades(); track item._id) {
+                    <option [value]="item._id">
+                      {{ item.name }} ({{ item.simbolo }})
+                    </option>
+                    }
+
+                  </select>
+                  <span>Unidad de medida</span>
+                </label>
+
+                <!-- STOCK MÍNIMO -->
+
+                <label class="floating-label">
+                  <input type="number" min="0" class="input input-bordered w-full" placeholder="Stock mínimo"
+                    formControlName="deCantidad" />
+                  <span>Stock mínimo</span>
+                </label>
+
+                <!-- STOCK MÁXIMO -->
+
+                <label class="floating-label">
+                  <input type="number" min="0" class="input input-bordered w-full" placeholder="Stock máximo"
+                    formControlName="ACantidad" />
+                  <span>Stock máximo</span>
+                </label>
+
+                <!-- PRECIO MÍNIMO -->
+
+                <label class="floating-label">
+                  <input type="number" min="0" step="0.01" class="input input-bordered w-full"
+                    placeholder="Precio mínimo" formControlName="dePrecioVenta" />
+                  <span>Precio mínimo</span>
+                </label>
+
+                <!-- PRECIO MÁXIMO -->
+
+                <label class="floating-label">
+                  <input type="number" min="0" step="0.01" class="input input-bordered w-full"
+                    placeholder="Precio máximo" formControlName="APrecioVenta" />
+                  <span>Precio máximo</span>
+                </label>
+
+                <!-- COSTO MÍNIMO -->
+
+                <label class="floating-label">
+                  <input type="number" min="0" step="0.01" class="input input-bordered w-full"
+                    placeholder="Costo mínimo" formControlName="dePrecioCompra" />
+                  <span>Costo mínimo</span>
+                </label>
+
+                <!-- COSTO MÁXIMO -->
+
+                <label class="floating-label">
+                  <input type="number" min="0" step="0.01" class="input input-bordered w-full"
+                    placeholder="Costo máximo" formControlName="APrecioCompra" />
+                  <span>Costo máximo</span>
+                </label>
+
+                <!-- ALERTA MÍNIMA -->
+
+                <label class="floating-label">
+                  <input type="number" min="0" class="input input-bordered w-full" placeholder="Alerta mínima"
+                    formControlName="deCantidadAlert" />
+                  <span>Alerta mínima</span>
+                </label>
+
+                <!-- ALERTA MÁXIMA -->
+
+                <label class="floating-label">
+                  <input type="number" min="0" class="input input-bordered w-full" placeholder="Alerta máxima"
+                    formControlName="aCantidadAlert" />
+                  <span>Alerta máxima</span>
+                </label>
+
+              </div>
+
+              <div class="mt-4 flex justify-end">
+
+                <button type="button" class="btn btn-ghost btn-sm" (click)="toggleBusquedaAvanzada()">
+
+                  Ocultar filtros avanzados
+
+                </button>
+
+              </div>
+
+            </div>
+
+            }
+
+          </form>
+
+        </div>
+
+        <!-- CARGANDO -->
+
+        @if (productsResource.isLoading()) {
+
+        <div class="flex justify-center p-12">
+          <span class="loading loading-spinner loading-lg text-primary"></span>
+        </div>
+
+        } @else if (productsResource.error()) {
+
+        <div class="p-10 text-center">
+
+          <p class="font-medium text-error">
+            No se pudo cargar el listado de productos.
+          </p>
+
+          <p class="mt-2 text-sm text-(--crm-text-muted)">
+            Verifica la conexión con el servidor.
+          </p>
+
+        </div>
+
+        } @else {
+
+        <!-- TABLA -->
+
+        <div class="overflow-x-auto">
+
+          <table class="w-full min-w-225 text-left table-xs">
+
+            <thead class="bg-(--crm-bg) text-(--crm-text-muted)">
+
+              <tr>
+                <th class="px-5 py-4 font-medium">Producto</th>
+                <th class="px-5 py-4 font-medium">Código</th>
+                <th class="px-5 py-4 font-medium">Categoría</th>
+                <th class="px-5 py-4 font-medium">Stock</th>
+                <th class="px-5 py-4 font-medium">Precio</th>
+                <th class="px-5 py-4 font-medium">Estado</th>
+                <th class="px-5 py-4 text-right font-medium">Acciones</th>
+              </tr>
+
+            </thead>
+
+            <tbody class="divide-y divide-(--crm-border)">
+
+              @for (product of productsResource.value()?.data ?? []; track product._id) {
+
+              <tr class="transition hover:bg-(--crm-bg)">
+
+                <!-- PRODUCTO -->
+
+                <td class="px-5 py-4">
+
+                  <div class="flex items-center gap-3">
+
+                    <div
+                      class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-blue-500/10 text-blue-500">
+
+                      @if (product.images?.length) {
+
+                      <img [src]="product.images[0].url" alt="Imagen del producto" class="h-full w-full object-cover" />
+
+                      } @else {
+
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="1.5" class="size-6">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="m20 7.5-8-4.5-8 4.5m16 0-8 4.5m8-4.5v9L12 21m0-9-8-4.5m8 4.5v9m-8-13.5v9L12 21" />
+                      </svg>
+
+                      }
+
+                    </div>
+
+                    <div class="min-w-0">
+
+                      <p class="font-medium text-(--crm-text-active)">
+                        {{ product.nombre }}
+                      </p>
+
+                      <p class="mt-1 text-xs text-(--crm-text-muted)">
+                        {{ product.marca?.name || 'Sin marca' }}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <!-- CÓDIGO -->
+
+                <td class="px-5 py-4">
+
+                  <span class="rounded-md bg-purple-500/10 px-2.5 py-1 text-xs font-medium text-purple-500">
+                    {{ product.codigo || 'Sin código' }}
+                  </span>
+
+                </td>
+
+                <!-- CATEGORÍA -->
+
+                <td class="px-5 py-4">
+                  {{ product.category?.name || 'Sin categoría' }}
+                </td>
+
+                <!-- STOCK -->
+
+                <td class="px-5 py-4">
+
+                  <div class="flex flex-col gap-1">
+
+                    <span class="font-medium" [class.text-error]="product.stock <= product.cantidadAlerta"
+                      [class.text-(--crm-text-active)]="product.stock > product.cantidadAlerta">
+
+                      {{ product.stock }}
+                      {{ product.unidadMedida?.simbolo || '' }}
+
+                    </span>
+
+                    @if (product.stock <= product.cantidadAlerta) { <span class="text-xs text-error">
+                      Stock bajo
+                      </span>
+
+                      }
+
+                  </div>
+
+                </td>
+
+                <!-- PRECIO -->
+
+                <td class="px-5 py-4">
+
+                  <span class="font-semibold text-(--crm-text-active)">
+                    Bs {{ product.precio | number:'1.2-2' }}
+                  </span>
+
+                </td>
+
+                <!-- ESTADO -->
+
+                <td class="px-5 py-4">
+
+                  @if (product.isActive) {
+
+                  <span class="inline-flex items-center gap-2 text-green-500">
+                    <span class="h-2 w-2 rounded-full bg-green-500"></span>
+                    Activo
+                  </span>
+
+                  } @else {
+
+                  <span class="inline-flex items-center gap-2 text-orange-500">
+                    <span class="h-2 w-2 rounded-full bg-orange-500"></span>
+                    Inactivo
+                  </span>
+
+                  }
+
+                </td>
+
+
+                <!-- ACCIONES -->
+                <td class="px-5 py-4">
+                  <div class="flex justify-end gap-2">
+
+                    <!-- VER PRODUCTO -->
+                    <button type="button" aria-label="Ver detalle del producto" title="Ver producto"
+                      (click)="verProducto(product._id)"
+                      class="rounded-lg border border-(--crm-border) p-2 transition hover:bg-emerald-500/10 hover:text-emerald-500"
+                      *hasPermission="{ urn: '/api/products/:id', method: 'GET' }">
+
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7">
+
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+
+                      </svg>
+                    </button>
+
+                    <!-- EDITAR PRODUCTO -->
+                    <button [routerLink]="['/productos', product._id]" type="button" aria-label="Editar producto"
+                      title="Editar producto"
+                      class="rounded-lg border border-(--crm-border) p-2 transition hover:bg-blue-500/10 hover:text-blue-500"
+                      *hasPermission="{ urn: '/api/products/:id', method: 'PATCH' }">
+
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7">
+
+                        <path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
+
+                      </svg>
+                    </button>
+
+                  </div>
+                </td>
+
+
+              </tr>
+
+              } @empty {
+
+              <tr>
+                <td colspan="7" class="px-5 py-12 text-center text-(--crm-text-muted)">
+                  No se encontraron productos.
+                </td>
+              </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- PAGINACIÓN -->
+
+        <div
+          class="flex flex-col gap-4 border-t border-(--crm-border) p-4 sm:flex-row sm:items-center sm:justify-between">
+
+          <p class="text-sm text-(--crm-text-muted)">
+
+            Página
+
+            <span class="font-medium text-(--crm-text)">
+              {{ currentPage() }}
+            </span>
+
+            ·
+
+            <span class="font-medium text-(--crm-text)">
+              {{ productsResource.value()?.total ?? 0 }}
+            </span>
+
+            productos
+
+          </p>
+
+          <!-- REGISTROS POR PÁGINA -->
+
+          <div class="flex items-center justify-center gap-2">
+
+            <span class="text-sm whitespace-nowrap text-(--crm-text-muted)">
+              Por página
+            </span>
+
+            <select
+              class="h-10 w-24 rounded-lg border border-(--crm-border) bg-(--crm-sidebar) px-3 text-sm text-(--crm-text) outline-none focus:border-blue-500"
+              [value]="productsPerPage()" (change)="changePageSize($event)">
+
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+
+            </select>
+
+          </div>
+
+          <!-- CONTROLES -->
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+
+            <app-pagination [pages]="productsResource.value()?.pages ?? 0" [currentPage]="currentPage()" />
+
+          </div>
+
+        </div>
+
+        }
+
+      </section>
+
+    </div>
+
+  </main>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- MODAL DETALLE DE PRODUCTO -->
+<!-- ====================================== -->
+
+@if (cargandoDetalle() || productoSeleccionado() || errorDetalle()) {
+
+<div class="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-3 sm:p-6" (click)="cerrarDetalle()">
+
+  <div
+    class="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-(--crm-border) bg-(--crm-bg) shadow-2xl"
+    (click)="$event.stopPropagation()">
+
+    <!-- CABECERA -->
+    <div class="flex items-center justify-between border-b border-(--crm-border) px-5 py-4">
+
+      <div>
+        <h2 class="text-lg font-bold text-(--crm-text-active)">
+          Detalle del producto
+        </h2>
+
+        <p class="mt-1 text-xs text-(--crm-text-muted)">
+          Información completa del producto registrado
+        </p>
+      </div>
+
+      <button type="button" aria-label="Cerrar" (click)="cerrarDetalle()"
+        class="rounded-lg p-2 text-(--crm-text-muted) transition hover:bg-base-200 hover:text-error">
+
+        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+
+          <path d="m18 6-12 12M6 6l12 12" />
+
+        </svg>
+      </button>
+
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="overflow-y-auto p-5">
+
+      <!-- CARGANDO -->
+      @if (cargandoDetalle()) {
+
+      <div class="flex min-h-64 flex-col items-center justify-center gap-3">
+
+        <span class="loading loading-spinner loading-lg text-primary"></span>
+
+        <p class="text-sm text-(--crm-text-muted)">
+          Cargando información del producto...
+        </p>
+
+      </div>
+
+      }
+
+      <!-- ERROR -->
+      @else if (errorDetalle()) {
+
+      <div class="flex min-h-48 flex-col items-center justify-center gap-3 text-center">
+
+        <div class="rounded-full bg-error/10 p-4 text-error">
+          <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.7">
+
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v4m0 4h.01" />
+
+          </svg>
+        </div>
+
+        <p class="text-sm text-error">
+          {{ errorDetalle() }}
+        </p>
+
+      </div>
+
+      }
+
+      <!-- PRODUCTO -->
+      @else if (productoSeleccionado(); as p) {
+
+      <div class="space-y-6">
+
+        <!-- NOMBRE Y ESTADO -->
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+
+          <div class="min-w-0">
+            <p class="mb-1 text-xs font-medium uppercase tracking-wider text-(--crm-text-muted)">
+              Producto
+            </p>
+
+            <h3 class="text-xl font-bold text-(--crm-text-active)">
+              {{ p.nombre }}
+            </h3>
+
+            <p class="mt-2 text-sm text-(--crm-text-muted)">
+              Código: {{ p.codigo }}
+            </p>
+          </div>
+
+          <span class="badge shrink-0" [class.badge-success]="p.isActive" [class.badge-error]="!p.isActive">
+
+            {{ p.isActive ? 'Activo' : 'Inactivo' }}
+
+          </span>
+
+        </div>
+
+        <div class="divider my-0"></div>
+
+        <!-- PRECIOS Y STOCK -->
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+
+          <div class="rounded-xl border border-(--crm-border) p-4">
+            <p class="text-xs text-(--crm-text-muted)">Stock actual</p>
+            <p class="mt-2 text-2xl font-bold text-(--crm-text-active)">
+              {{ p.stock | number:'1.0-2' }}
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-(--crm-border) p-4">
+            <p class="text-xs text-(--crm-text-muted)">Precio de venta</p>
+            <p class="mt-2 text-2xl font-bold text-success">
+              Bs {{ p.precio | number:'1.2-2' }}
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-(--crm-border) p-4">
+            <p class="text-xs text-(--crm-text-muted)">Costo de compra</p>
+            <p class="mt-2 text-2xl font-bold text-(--crm-text-active)">
+              Bs {{ p.costo | number:'1.2-2' }}
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-(--crm-border) p-4">
+            <p class="text-xs text-(--crm-text-muted)">Cantidad de alerta</p>
+            <p class="mt-2 text-2xl font-bold text-warning">
+              {{ p.cantidadAlerta | number:'1.0-2' }}
+            </p>
+          </div>
+
+        </div>
+
+        <!-- INFORMACIÓN GENERAL -->
+        <section>
+
+          <h4 class="mb-3 font-semibold text-(--crm-text-active)">
+            Información general
+          </h4>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+            <div>
+              <p class="text-xs text-(--crm-text-muted)">Descripción</p>
+              <p class="mt-1 text-sm text-(--crm-text-active)">
+                {{ p.descripcion || 'Sin descripción' }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-xs text-(--crm-text-muted)">Slug</p>
+              <p class="mt-1 break-all text-sm text-(--crm-text-active)">
+                {{ p.slug || '—' }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-xs text-(--crm-text-muted)">Ubicación</p>
+              <p class="mt-1 text-sm text-(--crm-text-active)">
+                {{ p.ubicacion || 'Sin ubicación' }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-xs text-(--crm-text-muted)">Unidad de medida</p>
+              <p class="mt-1 text-sm text-(--crm-text-active)">
+                {{ p.unidadMedida?.name || '—' }}
+                @if (p.unidadMedida?.simbolo) {
+                ({{ p.unidadMedida.simbolo }})
+                }
+              </p>
+            </div>
+
+          </div>
+
+        </section>
+
+        <div class="divider my-0"></div>
+
+        <!-- CLASIFICACIÓN -->
+        <section>
+
+          <h4 class="mb-3 font-semibold text-(--crm-text-active)">
+            Clasificación
+          </h4>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+            <div>
+              <p class="text-xs text-(--crm-text-muted)">Categoría</p>
+              <p class="mt-1 text-sm font-medium text-(--crm-text-active)">
+                {{ p.category?.name || 'Sin categoría' }}
+              </p>
+
+              @if (p.category?.description) {
+              <p class="mt-1 text-xs text-(--crm-text-muted)">
+                {{ p.category.description }}
+              </p>
+              }
+            </div>
+
+            <div>
+              <p class="text-xs text-(--crm-text-muted)">Marca</p>
+              <p class="mt-1 text-sm font-medium text-(--crm-text-active)">
+                {{ p.marca?.name || 'Sin marca' }}
+              </p>
+
+              @if (p.marca?.description) {
+              <p class="mt-1 text-xs text-(--crm-text-muted)">
+                {{ p.marca.description }}
+              </p>
+              }
+            </div>
+
+          </div>
+
+        </section>
+
+        <div class="divider my-0"></div>
+
+        <!-- IMÁGENES -->
+        <section>
+
+          <h4 class="mb-3 font-semibold text-(--crm-text-active)">
+            Imágenes del producto
+          </h4>
+
+          @if (p.images?.length) {
+
+          <div class="flex flex-wrap gap-2">
+            @for (imagen of p.images; track imagen) {
+            <div class="rounded-lg border border-(--crm-border) px-3 py-2">
+              <p class="text-xs text-(--crm-text-active)">
+                {{ imagen }}
+              </p>
+            </div>
+            }
+          </div>
+
+          } @else {
+
+          <p class="text-sm text-(--crm-text-muted)">
+            Este producto no tiene imágenes registradas.
+          </p>
+
+          }
+
+        </section>
+
+        <div class="divider my-0"></div>
+
+        <!-- MOVIMIENTOS -->
+        <section>
+
+          <h4 class="mb-3 font-semibold text-(--crm-text-active)">
+            Movimientos relacionados
+          </h4>
+
+          <div class="grid grid-cols-2 gap-3">
+
+            <div class="rounded-xl border border-(--crm-border) p-4">
+              <p class="text-xs text-(--crm-text-muted)">
+                Registros de compras
+              </p>
+              <p class="mt-2 text-xl font-bold text-(--crm-text-active)">
+                {{ p.productosCompras?.length ?? 0 }}
+              </p>
+            </div>
+
+            <div class="rounded-xl border border-(--crm-border) p-4">
+              <p class="text-xs text-(--crm-text-muted)">
+                Registros de ventas
+              </p>
+              <p class="mt-2 text-xl font-bold text-(--crm-text-active)">
+                {{ p.productosVentas?.length ?? 0 }}
+              </p>
+            </div>
+
+          </div>
+
+        </section>
+
+        <div class="divider my-0"></div>
+
+        <!-- AUDITORÍA -->
+        <section>
+
+          <h4 class="mb-3 font-semibold text-(--crm-text-active)">
+            Información de registro
+          </h4>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+            <div>
+              <p class="text-xs text-(--crm-text-muted)">
+                Fecha de creación
+              </p>
+              <p class="mt-1 text-sm text-(--crm-text-active)">
+                {{ p.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-xs text-(--crm-text-muted)">
+                Última modificación
+              </p>
+              <p class="mt-1 text-sm text-(--crm-text-active)">
+                {{ p.fechaModificacion
+                ? (p.fechaModificacion | date:'dd/MM/yyyy HH:mm')
+                : 'Sin modificaciones' }}
+              </p>
+            </div>
+
+          </div>
+
+          <p class="mt-4 break-all text-xs text-(--crm-text-muted)">
+            ID: {{ p._id }}
+          </p>
+
+        </section>
+
+      </div>
+
+      }
+
+    </div>
+
+    <!-- PIE -->
+    <div class="flex justify-end border-t border-(--crm-border) px-5 py-4">
+
+      <button type="button" class="btn btn-sm btn-primary" (click)="cerrarDetalle()">
+
+        Cerrar
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+}

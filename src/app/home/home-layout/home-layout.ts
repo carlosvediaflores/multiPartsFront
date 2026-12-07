@@ -30,6 +30,7 @@ export class HomeLayout {
   usuariosOpen = signal(false);
   clientesOpen = signal(false);
   oportunidadesOpen = signal(false);
+  productosOpen = signal(false);
 
   // ACCIONES SIDEBAR
   openSidebar(): void {
@@ -51,6 +52,10 @@ export class HomeLayout {
 
   toggleClientes(): void {
     this.clientesOpen.update(value => !value);
+  }
+
+  toggleProductos(): void {
+    this.productosOpen.update(value => !value);
   }
 
   toggleOportunidades(): void {
