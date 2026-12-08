@@ -504,10 +504,9 @@
                     <div
                       class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-blue-500/10 text-blue-500">
 
-                      @if (product.images?.length) {
-
-                      <img [src]="product.images[0].url" alt="Imagen del producto" class="h-full w-full object-cover" />
-
+                      @if (product.images?.length > 0) {
+                      <img [src]="getImageUrl(product.images[0].url)" [alt]="product.nombre"
+                        class="h-full w-full object-cover" />
                       } @else {
 
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -961,6 +960,7 @@
         <div class="divider my-0"></div>
 
         <!-- IMÁGENES -->
+        <!-- IMÁGENES -->
         <section>
 
           <h4 class="mb-3 font-semibold text-(--crm-text-active)">
@@ -969,14 +969,18 @@
 
           @if (p.images?.length) {
 
-          <div class="flex flex-wrap gap-2">
-            @for (imagen of p.images; track imagen) {
-            <div class="rounded-lg border border-(--crm-border) px-3 py-2">
-              <p class="text-xs text-(--crm-text-active)">
-                {{ imagen }}
-              </p>
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+
+            @for (imagen of p.images; track imagen._id) {
+
+            <div class="overflow-hidden rounded-xl border border-(--crm-border)">
+
+              <img [src]="getImageUrl(imagen.url)" [alt]="p.nombre" class="h-36 w-full object-cover" />
+
             </div>
+
             }
+
           </div>
 
           } @else {

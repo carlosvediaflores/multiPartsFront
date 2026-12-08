@@ -15,7 +15,7 @@ export interface ProductFilters {
   offset?: number;
 
   termino?: string;
-  
+
   nombre?: string;
   descripcion?: string;
   codigo?: string;
@@ -85,5 +85,38 @@ export class ProductsService {
     );
 
   }
+
+  // ======================================
+  // CREAR PRODUCTO
+  // ======================================
+
+  createProduct(data: FormData): Observable<Product> {
+  return this.http.post<Product>(`${apiUrl}/products`, data);
+}
+
+  // ======================================
+  // ACTUALIZAR PRODUCTO
+  // ======================================
+
+ updateProduct(id: string, data: FormData): Observable<Product> {
+  return this.http.patch<Product>(`${apiUrl}/products/${id}`, data);
+}
+
+  // ======================================
+  // ELIMINAR IMAGEN DE PRODUCTO
+  // ======================================
+
+ removeProductImage(imageId: string): Observable<void> {
+  return this.http.delete<void>(`${apiUrl}/products/image/${imageId}`);
+}
+
+// ======================================
+// URL DE IMAGEN DEL PRODUCTO
+// ======================================
+
+getProductImageUrl(imageName: string): string {
+  return `${apiUrl}/products/getImageProduct/${encodeURIComponent(imageName)}`;
+}
+
 
 }

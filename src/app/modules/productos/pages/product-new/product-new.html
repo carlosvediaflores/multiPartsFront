@@ -1,1 +1,632 @@
-<p>product-new works!</p>,
+
+<div class="min-h-screen p-4 md:p-6">
+
+  <!-- ENCABEZADO -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+
+    <div>
+      <h1 class="text-2xl font-bold text-(--crm-text)">
+        {{ pageTitle() }}
+      </h1>
+
+      <p class="text-sm text-(--crm-text-muted) mt-1">
+        {{ isEdit()
+          ? 'Actualiza la información del producto.'
+          : 'Registra un nuevo producto en el inventario.'
+        }}
+      </p>
+    </div>
+
+    <a
+      routerLink="/productos"
+      class="btn btn-outline btn-sm">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-4 h-4"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M15 19l-7-7 7-7" />
+      </svg>
+
+      Volver
+    </a>
+
+  </div>
+
+  <!-- CARGA DEL PRODUCTO -->
+  @if (isEdit() && productResource.isLoading()) {
+
+    <div class="flex justify-center items-center py-20">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+  } @else {
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      class="space-y-6">
+
+      <!-- ERROR GENERAL -->
+      @if (errorMessage()) {
+        <div class="alert alert-error text-sm">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+          </svg>
+
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <!-- ================================================= -->
+      <!-- INFORMACIÓN GENERAL -->
+      <!-- ================================================= -->
+
+      <section class="bg-base-100 border border-base-300 rounded-xl p-5">
+
+        <div class="mb-5">
+          <h2 class="font-semibold text-lg">
+            Información general
+          </h2>
+
+          <p class="text-sm text-base-content/60">
+            Datos principales para identificar el producto.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+          <!-- NOMBRE -->
+          <div class="md:col-span-2">
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Nombre del producto *
+              </span>
+            </label>
+
+            <input
+              type="text"
+              formControlName="nombre"
+              placeholder="Ej. Teclado inalámbrico"
+              class="input input-bordered w-full"
+              [class.input-error]="form.controls.nombre.invalid && form.controls.nombre.touched" />
+
+            @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+              <p class="text-error text-xs mt-1">
+                {{ getFieldError('nombre') }}
+              </p>
+            }
+
+          </div>
+
+          <!-- DESCRIPCIÓN -->
+          <div class="md:col-span-2">
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Descripción
+              </span>
+            </label>
+
+            <textarea
+              formControlName="descripcion"
+              rows="3"
+              placeholder="Descripción del producto..."
+              class="textarea textarea-bordered w-full">
+            </textarea>
+
+            @if (form.controls.descripcion.touched && form.controls.descripcion.invalid) {
+              <p class="text-error text-xs mt-1">
+                {{ getFieldError('descripcion') }}
+              </p>
+            }
+
+          </div>
+
+          <!-- CÓDIGO -->
+          <div>
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Código
+              </span>
+            </label>
+
+            <input
+              type="text"
+              formControlName="codigo"
+              placeholder="Código del producto"
+              class="input input-bordered w-full" />
+
+          </div>
+
+          <!-- SLUG -->
+          <div>
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Slug
+              </span>
+            </label>
+
+            <input
+              type="text"
+              formControlName="slug"
+              placeholder="nombre-del-producto"
+              class="input input-bordered w-full" />
+
+          </div>
+
+          <!-- UBICACIÓN -->
+          <div class="md:col-span-2">
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Ubicación
+              </span>
+            </label>
+
+            <input
+              type="text"
+              formControlName="ubicacion"
+              placeholder="Ej. Almacén principal - Estante A"
+              class="input input-bordered w-full" />
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================================================= -->
+      <!-- CLASIFICACIÓN -->
+      <!-- ================================================= -->
+
+      <section class="bg-base-100 border border-base-300 rounded-xl p-5">
+
+        <div class="mb-5">
+          <h2 class="font-semibold text-lg">
+            Clasificación
+          </h2>
+
+          <p class="text-sm text-base-content/60">
+            Asocia el producto con su categoría, marca y unidad.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+          <!-- CATEGORÍA -->
+          <div>
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Categoría
+              </span>
+            </label>
+
+            <select
+              formControlName="category"
+              class="select select-bordered w-full">
+
+              <option value="">
+                Seleccionar categoría
+              </option>
+
+              @for (categoria of categorias(); track categoria._id) {
+                <option [value]="categoria._id">
+                  {{ categoria.name }}
+                </option>
+              }
+
+            </select>
+
+          </div>
+
+          <!-- MARCA -->
+          <div>
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Marca
+              </span>
+            </label>
+
+            <select
+              formControlName="marca"
+              class="select select-bordered w-full">
+
+              <option value="">
+                Seleccionar marca
+              </option>
+
+              @for (marca of marcas(); track marca._id) {
+                <option [value]="marca._id">
+                  {{ marca.name }}
+                </option>
+              }
+
+            </select>
+
+          </div>
+
+          <!-- UNIDAD -->
+          <div>
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Unidad de medida
+              </span>
+            </label>
+
+            <select
+              formControlName="unidadMedida"
+              class="select select-bordered w-full">
+
+              <option value="">
+                Seleccionar unidad
+              </option>
+
+              @for (unidad of unidades(); track unidad._id) {
+                <option [value]="unidad._id">
+                  {{ unidad.name }}
+                  {{ unidad.simbolo ? '(' + unidad.simbolo + ')' : '' }}
+                </option>
+              }
+
+            </select>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================================================= -->
+      <!-- INVENTARIO Y PRECIOS -->
+      <!-- ================================================= -->
+
+      <section class="bg-base-100 border border-base-300 rounded-xl p-5">
+
+        <div class="mb-5">
+          <h2 class="font-semibold text-lg">
+            Inventario y precios
+          </h2>
+
+          <p class="text-sm text-base-content/60">
+            Configuración de existencias y valores económicos.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+          <!-- STOCK -->
+          <div>
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Stock inicial
+              </span>
+            </label>
+
+            <input
+              type="number"
+              min="0"
+              formControlName="stock"
+              class="input input-bordered w-full" />
+
+          </div>
+
+          <!-- PRECIO -->
+          <div>
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Precio de venta
+              </span>
+            </label>
+
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              formControlName="precio"
+              class="input input-bordered w-full" />
+
+          </div>
+
+          <!-- COSTO -->
+          <div>
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Costo
+              </span>
+            </label>
+
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              formControlName="costo"
+              class="input input-bordered w-full" />
+
+          </div>
+
+          <!-- ALERTA -->
+          <div>
+
+            <label class="label">
+              <span class="label-text font-medium">
+                Cantidad de alerta
+              </span>
+            </label>
+
+            <input
+              type="number"
+              min="0"
+              formControlName="cantidadAlerta"
+              class="input input-bordered w-full" />
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================================================= -->
+      <!-- IMÁGENES -->
+      <!-- ================================================= -->
+
+      <section class="bg-base-100 border border-base-300 rounded-xl p-5">
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+
+          <div>
+            <h2 class="font-semibold text-lg">
+              Imágenes del producto
+            </h2>
+
+            <p class="text-sm text-base-content/60">
+              Puedes agregar hasta 5 imágenes.
+            </p>
+          </div>
+
+          <span class="badge badge-outline">
+            {{ totalImages }} / 5 imágenes
+          </span>
+
+        </div>
+
+        <!-- SELECCIONAR ARCHIVOS -->
+        @if (totalImages < 5) {
+
+          <label
+            class="flex flex-col items-center justify-center gap-3 border-2 border-dashed border-base-300 rounded-xl p-8 cursor-pointer hover:border-primary hover:bg-base-200/40 transition-colors">
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-10 h-10 text-base-content/50"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.5">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+
+            <div class="text-center">
+              <p class="font-medium">
+                Seleccionar imágenes
+              </p>
+
+              <p class="text-xs text-base-content/60 mt-1">
+                JPG, JPEG, PNG o GIF
+              </p>
+            </div>
+
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif"
+              multiple
+              class="hidden"
+              (change)="onFilesSelected($event)" />
+
+          </label>
+
+        }
+
+        <!-- IMÁGENES EXISTENTES -->
+        @if (existingImages().length > 0) {
+
+          <div class="mt-6">
+
+            <h3 class="font-medium text-sm mb-3">
+              Imágenes registradas
+            </h3>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+
+              @for (image of existingImages(); track image._id) {
+
+                <div class="relative group border border-base-300 rounded-lg overflow-hidden">
+
+                  <img
+                    [src]="getImageUrl(image.url)"
+                    [alt]="'Imagen del producto'"
+                    class="w-full h-32 object-cover" />
+
+                  <button
+                    type="button"
+                    class="btn btn-circle btn-error btn-xs absolute top-2 right-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+                    [disabled]="isRemovingImage() === image._id"
+                    (click)="removeExistingImage(image)"
+                    title="Eliminar imagen">
+
+                    @if (isRemovingImage() === image._id) {
+                      <span class="loading loading-spinner loading-xs"></span>
+                    } @else {
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    }
+
+                  </button>
+
+                  <div class="text-xs text-center p-2 text-base-content/60">
+                    Registrada
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          </div>
+
+        }
+
+        <!-- NUEVAS IMÁGENES -->
+        @if (newImages().length > 0) {
+
+          <div class="mt-6">
+
+            <h3 class="font-medium text-sm mb-3">
+              Nuevas imágenes
+            </h3>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+
+              @for (image of newImages(); track image.preview; let i = $index) {
+
+                <div class="relative group border border-primary/40 rounded-lg overflow-hidden">
+
+                  <img
+                    [src]="image.preview"
+                    [alt]="image.file.name"
+                    class="w-full h-32 object-cover" />
+
+                  <button
+                    type="button"
+                    class="btn btn-circle btn-error btn-xs absolute top-2 right-2"
+                    (click)="removeNewImage(i)"
+                    title="Quitar imagen">
+
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="w-4 h-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+
+                  </button>
+
+                  <div class="text-xs text-center p-2 text-primary truncate">
+                    {{ image.file.name }}
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          </div>
+
+        }
+
+      </section>
+
+      <!-- ================================================= -->
+      <!-- ESTADO -->
+      <!-- ================================================= -->
+
+      <section class="bg-base-100 border border-base-300 rounded-xl p-5">
+
+        <div class="flex items-center justify-between gap-4">
+
+          <div>
+            <h2 class="font-semibold">
+              Estado del producto
+            </h2>
+
+            <p class="text-sm text-base-content/60">
+              Define si el producto estará disponible en el sistema.
+            </p>
+          </div>
+
+          <input
+            type="checkbox"
+            formControlName="isActive"
+            class="toggle toggle-primary" />
+
+        </div>
+
+      </section>
+
+      <!-- ================================================= -->
+      <!-- BOTONES -->
+      <!-- ================================================= -->
+
+      <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pb-6">
+
+        <a
+          routerLink="/productos"
+          class="btn btn-ghost">
+          Cancelar
+        </a>
+
+        <button
+          type="submit"
+          class="btn btn-primary min-w-40"
+          [disabled]="isPosting()">
+
+          @if (isPosting()) {
+            <span class="loading loading-spinner loading-sm"></span>
+            Guardando...
+          } @else {
+            {{ isEdit() ? 'Actualizar producto' : 'Guardar producto' }}
+          }
+
+        </button>
+
+      </div>
+
+    </form>
+
+  }
+
+</div>

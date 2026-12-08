@@ -700,4 +700,12 @@ export class ProductsList {
 
   }
 
+  // ======================================
+  // IMÁGENES DE PRODUCTOS
+  // ======================================
+
+ getImageUrl(imageName: string): string {
+  return this.productsService.getProductImageUrl(imageName);
+}
+
 }
